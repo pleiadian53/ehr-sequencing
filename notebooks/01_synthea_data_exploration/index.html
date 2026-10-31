@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -3517,12 +3517,12 @@
 </li>
 </ol>
 <p><strong>Option A - Use shared data (recommended):</strong>
-   <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">data_path</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s1">&#39;work&#39;</span> <span class="o">/</span> <span class="s1">&#39;loinc-predictor&#39;</span> <span class="o">/</span> <span class="s1">&#39;data&#39;</span> <span class="o">/</span> <span class="s1">&#39;synthea&#39;</span> <span class="o">/</span> <span class="s1">&#39;all_cohorts&#39;</span>
+   <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">data_path</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s1">'work'</span> <span class="o">/</span> <span class="s1">'loinc-predictor'</span> <span class="o">/</span> <span class="s1">'data'</span> <span class="o">/</span> <span class="s1">'synthea'</span> <span class="o">/</span> <span class="s1">'all_cohorts'</span>
 </span></code></pre></div></p>
 <p><strong>Option B - Generate your own:</strong>
    See <code>../../docs/datasets/SYNTHEA_SETUP.md</code> for instructions</p>
 <p><strong>Option C - Use test fixtures:</strong>
-   <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">data_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">&#39;../../tests/fixtures/mock_synthea_data&#39;</span><span class="p">)</span>
+   <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">data_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'../../tests/fixtures/mock_synthea_data'</span><span class="p">)</span>
 </span></code></pre></div></p>
 <ol>
 <li><strong>Launch Jupyter:</strong>
@@ -3562,7 +3562,7 @@
 - <code>'time_window'</code>: Group events within N hours
 - <code>'hybrid'</code>: Use encounter IDs when available, fallback to time-based grouping</p>
 <p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">grouper</span> <span class="o">=</span> <span class="n">VisitGrouper</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s1">&#39;hybrid&#39;</span><span class="p">,</span> <span class="n">time_window_hours</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">grouper</span> <span class="o">=</span> <span class="n">VisitGrouper</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s1">'hybrid'</span><span class="p">,</span> <span class="n">time_window_hours</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">visits</span> <span class="o">=</span> <span class="n">grouper</span><span class="o">.</span><span class="n">group_events</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">patient_id</span><span class="o">=</span><span class="n">patient_id</span><span class="p">)</span>
 </span></code></pre></div></p>
 <h3 id="patient-sequences">Patient Sequences<a class="headerlink" href="#patient-sequences" title="Permanent link">&para;</a></h3>
@@ -3654,7 +3654,7 @@
 </span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">patient_ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">patient_id</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">patients</span><span class="p">[:</span><span class="mi">10</span><span class="p">]]</span>
 </span></code></pre></div>
 <h3 id="visit-grouping_1">Visit Grouping<a class="headerlink" href="#visit-grouping_1" title="Permanent link">&para;</a></h3>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">strategy</span> <span class="o">=</span> <span class="s1">&#39;hybrid&#39;</span>           <span class="c1"># &#39;encounter&#39;, &#39;same_day&#39;, &#39;time_window&#39;, &#39;hybrid&#39;</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">strategy</span> <span class="o">=</span> <span class="s1">'hybrid'</span>           <span class="c1"># 'encounter', 'same_day', 'time_window', 'hybrid'</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">time_window_hours</span> <span class="o">=</span> <span class="mi">24</span>        <span class="c1"># For time-based grouping</span>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">preserve_code_types</span> <span class="o">=</span> <span class="kc">True</span>    <span class="c1"># Keep semantic structure</span>
 </span></code></pre></div>
@@ -3865,10 +3865,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../javascripts/mathjax.js"></script>
       
