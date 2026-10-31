@@ -6,15 +6,15 @@ properties claimed in the design doc
 (``dev/planning/discrete_time_survival_analysis/synthetic_generator_v2.md``):
 
 * Schema conformance — output dicts have all required keys.
-* Event rate in target band — calibrated to ~50–65 % at local scale.
-* **Signal exists**: stratified event rates rise monotonically with chronic
-  disease burden; rate ratio (chronic ≥ 2) / (chronic = 0) ≥ 1.5×.
+* Event rate in target band — the original v2.0 calibration (~50–65 %).
+* **Signal exists**: per-visit hazard rises monotonically across quintiles of
+  the observable linear predictor (top/bottom ≥ 2×).
 * **Time-varying Cox PH** recovers the linear-predictor coefficients with
   the correct sign and p < 0.05 — i.e. the features that drive the hazard
   process are statistically detectable as such.
-* **Non-informative censoring**: a time-fixed Cox PH on shuffled event
-  indicators gives a C-index near 0.5 (the n_visits-feature confound is
-  controlled by geometric dropout).
+* **Non-informative censoring**: a time-varying Cox PH fitted to the
+  *censoring* hazard finds no dependence on the covariates (v2.1: per-visit
+  dropout plus a common administrative end on the visit scale).
 * **Recency matters** — the acute-disease coefficient (recency-weighted)
   has a larger magnitude than chronic (cumulative).
 * **Intervention reduces hazard** — treatment coefficient is negative.
@@ -38,8 +38,7 @@ import pytest
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 warnings.filterwarnings("ignore", category=FutureWarning)
 
-from lifelines import CoxPHFitter, CoxTimeVaryingFitter  # noqa: E402
-from lifelines.utils import concordance_index  # noqa: E402
+from lifelines import CoxTimeVaryingFitter  # noqa: E402
 
 from ehrsequencing.synthetic import (  # noqa: E402
     DATA_PRESETS,
@@ -139,9 +138,14 @@ class TestSchema:
 # Marginal statistics
 # ---------------------------------------------------------------------------
 class TestMarginalStatistics:
-    def test_event_rate_in_band(self, local_sequences):
-        """Calibrated default config targets ~50–65 % event rate."""
-        er = np.mean([s["outcome"]["event_indicator"] for s in local_sequences])
+    def test_v20_event_rate_in_band(self):
+        """The original (v2.0) calibration targeted a ~50–65 % event rate. Under v2.1
+        the same hazard settings give ~74 %, because low-burden patients are no longer
+        censored early; scenario targets for v2.1 are checked per scenario."""
+        seqs = generate_hazard_process_sequences(
+            **DATA_PRESETS["local"], config=HazardProcessConfig(seed=42, version="2.0"),
+        )
+        er = np.mean([s["outcome"]["event_indicator"] for s in seqs])
         assert 0.45 < er < 0.70, f"event rate {er:.2%} outside [0.45, 0.70]"
 
     def test_event_time_distribution(self, local_sequences):
@@ -159,37 +163,37 @@ class TestMarginalStatistics:
 # ---------------------------------------------------------------------------
 # Signal-detection tests — the core claim of v2 is "signal exists & is learnable"
 # ---------------------------------------------------------------------------
-class TestSignalExists:
-    def test_stratified_event_rate_monotone(self, local_sequences):
-        """Event rate should rise monotonically with chronic-disease burden."""
-        chronic_max = np.array([
-            int(s["risk_trace"]["features"][:, 0].max())
-            if s["risk_trace"]["features"].shape[0] > 0 else 0
-            for s in local_sequences
-        ])
-        E = np.array([s["outcome"]["event_indicator"] for s in local_sequences])
-        rates = []
-        for k in (0, 1, 2):
-            sel = chronic_max == k
-            if sel.sum() >= 30:  # enough samples
-                rates.append(E[sel].mean())
-        # At least the first three buckets should be monotone increasing
-        assert all(rates[i] <= rates[i + 1] for i in range(len(rates) - 1)), (
-            f"event rate not monotone in chronic burden: {rates}"
-        )
+def _hazard_by_observable_risk(seqs: list[dict], config: HazardProcessConfig) -> list[float]:
+    """Observed per-visit hazard (events / at-risk visits) by quintile of the
+    observable linear predictor β·x_t (the generator's η without the unobservable
+    frailty), over each patient's observed at-risk visits.
 
-    def test_chronic_burden_rate_ratio(self, local_sequences):
-        """High-burden (chronic ≥ 2) patients should have ≥ 1.5× event rate vs none."""
-        chronic_max = np.array([
-            int(s["risk_trace"]["features"][:, 0].max())
-            if s["risk_trace"]["features"].shape[0] > 0 else 0
-            for s in local_sequences
-        ])
-        E = np.array([s["outcome"]["event_indicator"] for s in local_sequences])
-        high = E[chronic_max >= 2].mean()
-        low = E[chronic_max == 0].mean()
-        assert low > 0
-        assert high / low >= 1.5, f"rate ratio {high / low:.2f}× < 1.5×"
+    Chronic burden on its own is *not* a marginal risk marker here: the per-visit
+    hazard is flat or falling across burden 0 / 1 / 2+ (v2.1: 0.10 / 0.12 / 0.09)
+    because treatment, which lowers the hazard, accumulates with burden. The 2026-05
+    stratified "ever had an event" tests passed only because low-burden patients
+    were censored earlier (fixed in v2.1)."""
+    beta = np.array([config.beta_chronic, config.beta_acute, config.beta_comorbid,
+                     -config.beta_treat, config.beta_age])
+    eta, event = [], []
+    for s in seqs:
+        T, E = s["outcome"]["event_time"], s["outcome"]["event_indicator"]
+        eta.extend(s["risk_trace"]["features"][: T + 1] @ beta)
+        event.extend(int(E == 1 and t == T) for t in range(T + 1))
+    eta, event = np.array(eta), np.array(event)
+    bins = np.digitize(eta, np.quantile(eta, [0.2, 0.4, 0.6, 0.8]))
+    return [event[bins == k].mean() for k in range(5)]
+
+
+class TestSignalExists:
+    def test_hazard_increases_with_observable_risk(self, local_sequences):
+        h = _hazard_by_observable_risk(local_sequences, HazardProcessConfig(seed=42))
+        assert all(a < b for a, b in zip(h, h[1:])), f"hazard not increasing: {np.round(h, 3)}"
+
+    def test_observable_risk_hazard_ratio(self, local_sequences):
+        """Top-quintile per-visit hazard should be ≥ 2× the bottom quintile."""
+        h = _hazard_by_observable_risk(local_sequences, HazardProcessConfig(seed=42))
+        assert h[-1] / h[0] >= 2.0, f"top/bottom hazard ratio {h[-1] / h[0]:.2f}× < 2×"
 
 
 # ---------------------------------------------------------------------------
@@ -235,43 +239,34 @@ class TestTimeVaryingCoxPH:
 
 
 # ---------------------------------------------------------------------------
-# Non-informative censoring — permutation null should approach 0.5
+# Non-informative censoring — the censoring hazard ignores the covariates
 # ---------------------------------------------------------------------------
-class TestPermutationNull:
-    @staticmethod
-    def _cox_c(seqs: list[dict], perm_seed: int | None) -> float:
-        rows = []
-        for s in seqs:
-            if not s["visits"]:
-                continue
-            feats = s["risk_trace"]["features"]
-            if feats.shape[0] == 0:
-                continue
-            rows.append(dict(
-                chronic=float(feats[-1, 0]),
-                acute=float(feats[-1, 1]),
-                comorbid=float(feats[-1, 2]),
-                treat=float(feats[-1, 3]),
-                age=float(feats[-1, 4]),
-                T=s["outcome"]["event_time"] + 1,
-                E=s["outcome"]["event_indicator"],
-            ))
-        df = pd.DataFrame(rows)
-        if perm_seed is not None:
-            rng = np.random.default_rng(perm_seed)
-            df["E"] = rng.permutation(df["E"].values)
-        cph = CoxPHFitter(penalizer=0.01)
-        cph.fit(df, duration_col="T", event_col="E")
-        risk = cph.predict_partial_hazard(df).values
-        return concordance_index(df["T"].values, -risk, df["E"].values)
+class TestCensoringIndependentOfCovariates:
+    """Replaces the 2026-05 permutation-null test, which fitted Cox to features at
+    the end of the record. Once the record ends at the event/censoring time, those
+    features encode follow-up length, so that test measured the label, not
+    censoring. It also missed that v2.0 censoring depends strongly on covariates
+    (chronic coef -0.78, p < 1e-4), because records ended when the
+    disease-generated trajectory ran out."""
 
-    def test_permutation_null_near_half(self, local_sequences):
-        """Shuffling event indicators (keeping T and features) should give
-        Cox C-index near 0.5. Geometric dropout makes censoring independent
-        of features, removing the n_visits confound. Some residual
-        correlation is acceptable — band [0.45, 0.58]."""
-        nulls = [self._cox_c(local_sequences, perm_seed=k) for k in range(5)]
-        mean_null = np.mean(nulls)
-        assert 0.45 <= mean_null <= 0.58, (
-            f"permutation null {mean_null:.3f} outside [0.45, 0.58]"
+    @pytest.fixture(scope="class")
+    def censoring_model(self, local_sequences) -> CoxTimeVaryingFitter:
+        rows = []
+        for pid, s in enumerate(local_sequences):
+            T, E = s["outcome"]["event_time"], s["outcome"]["event_indicator"]
+            feats = s["risk_trace"]["features"]
+            for t in range(T + 1):
+                rows.append(dict(id=pid, start=t, stop=t + 1, censored=int(E == 0 and t == T),
+                                 chronic=float(feats[t, 0]), treat=float(feats[t, 3]),
+                                 age=float(feats[t, 4])))
+        return CoxTimeVaryingFitter(penalizer=0.01).fit(
+            pd.DataFrame(rows), id_col="id", event_col="censored",
+            start_col="start", stop_col="stop",
+        )
+
+    @pytest.mark.parametrize("covariate", ["chronic", "treat", "age"])
+    def test_censoring_hazard_ignores_covariate(self, censoring_model, covariate):
+        row = censoring_model.summary.loc[covariate]
+        assert abs(row["coef"]) < 0.15 and row["p"] > 0.01, (
+            f"censoring depends on {covariate}: coef={row['coef']:.3f}, p={row['p']:.4f}"
         )

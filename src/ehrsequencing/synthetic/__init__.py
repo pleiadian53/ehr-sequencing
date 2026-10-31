@@ -32,8 +32,10 @@ from .survival import (
 from .survival_v2 import (
     HazardProcessConfig,
     DATA_PRESETS,
+    SCENARIOS as SURVIVAL_SCENARIOS,
     STAGE_THRESHOLDS,
     generate_hazard_process_sequences,
+    scenario_config,
 )
 from .realistic_synthetic import generate_realistic_dataset, print_dataset_statistics
 from .domain_shift import generate_domain_shifted_datasets, list_scenarios, DOMAIN_SCENARIOS
@@ -45,7 +47,9 @@ __all__ = [
     'HazardProcessConfig',
     'DATA_PRESETS',
     'STAGE_THRESHOLDS',
+    'SURVIVAL_SCENARIOS',
     'generate_hazard_process_sequences',
+    'scenario_config',
     # Survival analysis — v1 (legacy; generate_survival_patient_sequences is deprecated)
     'DiscreteTimeSurvivalGenerator',
     'ContinuousTimeSurvivalGenerator',
