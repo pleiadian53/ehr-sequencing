@@ -429,19 +429,57 @@ def cluster_is_up(name: str) -> bool:
     return any(n == name and st in ("UP", "INIT") for n, st in list_clusters())
 
 
+# `sky logs --status` exit codes (sky.exceptions.JobExitCode)
+JOB_SUCCEEDED, JOB_FAILED, JOB_NOT_FINISHED, JOB_NOT_FOUND, JOB_CANCELLED = 0, 100, 101, 102, 103
+_JOB_DONE = {JOB_SUCCEEDED, JOB_FAILED, JOB_NOT_FOUND, JOB_CANCELLED}
+
+
+def wait_for_job(sky: str, name: str, poll_seconds: float = 30.0,
+                 max_unknown: int = 5) -> int | None:
+    """Follow the latest job's logs until it finishes; return its JobExitCode.
+
+    The log stream (``sky logs``) can drop while the job keeps running on the
+    pod, so its exit code is never trusted: after each disconnect the job's
+    real status is queried with ``sky logs --status`` and the stream is
+    re-attached if the job is still running. Returns ``None`` if the status
+    cannot be determined after ``max_unknown`` consecutive tries; the caller
+    must then keep the pod rather than kill a job that may still be running.
+    """
+    unknown = 0
+    while True:
+        subprocess.run([sky, "logs", name], check=False)
+        rc = subprocess.run([sky, "logs", "--status", name], check=False,
+                            capture_output=True).returncode
+        if rc in _JOB_DONE:
+            return rc
+        if rc == JOB_NOT_FINISHED:
+            unknown = 0
+            print(f"[ehrseq-ops] log stream ended but the job is still running; re-attaching",
+                  flush=True)
+        else:
+            unknown += 1
+            if unknown >= max_unknown:
+                return None
+            print(f"[ehrseq-ops] could not query job status (rc={rc}); retrying", flush=True)
+        time.sleep(poll_seconds)
+
+
 def launch(
     config: dict[str, Any],
     infra: InfraConfig,
     output_local: str | Path | None = None,
     cluster: str | None = None,
     teardown: bool = True,
-) -> None:  # pragma: no cover - needs SkyPilot + a RunPod account
-    """Launch on a pod, rsync ``output/`` back, then tear down (or keep alive).
+) -> None:
+    """Launch on a pod, wait for the job, rsync ``output/`` back, then tear down.
 
     The cluster gets a deterministic name (``-c``) so rsync/teardown targets are
-    unambiguous. Teardown runs in ``finally`` so a failed job never leaves a pod
-    billing -- except when the *fetch* fails, in which case the pod is kept so
-    the results can still be retrieved.
+    unambiguous. The job is submitted detached (``--detach-run``) and awaited with
+    :func:`wait_for_job`, so a dropped log stream never counts as a job failure.
+    Results are fetched whether the job succeeded or failed (partial results
+    survive). Teardown runs in ``finally`` so a failed job never leaves a pod
+    billing -- except when the fetch fails or the job's status is unknown, in
+    which case the pod is kept so nothing is lost.
     """
     sky = sky_bin()
     missing = [src for src in config.get("file_mounts", {}).values() if not Path(src).exists()]
@@ -453,32 +491,44 @@ def launch(
     yaml_path = write_generated(config)
     s = infra.spec
 
-    launched = fetch_failed = False
+    launched = keep_pod = False
     t0 = time.time()
     try:
         try:
-            _run([sky, "launch", str(yaml_path), "-y", "-c", name])
+            # Provisioning and setup run synchronously; only the run step is detached.
+            _run([sky, "launch", str(yaml_path), "-y", "-c", name, "--detach-run"])
             launched = True
         except subprocess.CalledProcessError as e:
-            # `sky launch` also fails when the pod came up but the JOB failed.
             launched = cluster_is_up(name)
-            raise RuntimeError(f"job failed on cluster '{name}'. Inspect: sky logs {name}") from e
+            raise RuntimeError(f"provisioning or setup failed on cluster '{name}'. "
+                               f"Inspect: sky logs --provision {name}") from e
+        job_rc = wait_for_job(sky, name)
+        if job_rc is None:
+            keep_pod = True
+            raise RuntimeError(
+                f"could not determine the job's status; pod '{name}' kept alive. Check:\n"
+                f"    sky logs --status {name}; sky logs {name}\n"
+                f"then fetch with rsync and: sky down {name} -y")
         # -u: never let a stale pod overwrite newer local results.
         try:
             _run(["rsync", "-Pavz", "-u", f"{name}:{infra.output_remote}/", f"{output_local}/"])
         except subprocess.CalledProcessError as e:
-            fetch_failed = True
+            keep_pod = True
             raise RuntimeError(
                 f"fetch failed; pod '{name}' kept alive so results are not lost. Retry:\n"
                 f"    rsync -Pavz -u {name}:{infra.output_remote}/ {output_local}/\n"
                 f"then: sky down {name} -y"
             ) from e
         print(f"[ehrseq-ops] results -> {output_local}/")
+        if job_rc != JOB_SUCCEEDED:
+            raise RuntimeError(f"job on cluster '{name}' ended with status code {job_rc} "
+                               f"(100 failed, 102 not found, 103 cancelled); partial results "
+                               f"fetched. Logs: sky logs {name}")
     finally:
         hours = (time.time() - t0) / 3600
         if not launched:
             print(f"[ehrseq-ops] cluster '{name}' was NOT provisioned; nothing to tear down.")
-        elif teardown and not fetch_failed:
+        elif teardown and not keep_pod:
             subprocess.run([sky, "down", name, "-y"], check=False)
             print(f"[ehrseq-ops] torn down '{name}'")
         else:
