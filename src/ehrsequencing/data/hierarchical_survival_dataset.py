@@ -16,6 +16,8 @@ from torch.utils.data import Dataset
 from typing import List, Dict, Tuple, Optional
 import numpy as np
 
+from .survival_labels import censor_outside_window
+
 
 class HierarchicalSurvivalDataset(Dataset):
     """
@@ -112,8 +114,10 @@ class HierarchicalSurvivalDataset(Dataset):
 
         outcome = patient.get('outcome', {})
         event_time = int(outcome.get('event_time', n_visits - 1))
-        event_time = min(event_time, self.max_visits - 1)  # guard against out-of-bounds
         event_indicator = float(outcome.get('event_indicator', 0))
+        event_time, event_indicator = censor_outside_window(
+            event_time, event_indicator, n_visits - 1
+        )
 
         return {
             'codes': codes,

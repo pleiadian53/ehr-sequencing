@@ -24,7 +24,8 @@ from ehrsequencing.data.adapters.synthea import SyntheaAdapter
 from ehrsequencing.data.visit_grouper import VisitGrouper
 from ehrsequencing.data.sequence_builder import PatientSequenceBuilder
 from ehrsequencing.models.survival_lstm import DiscreteTimeSurvivalLSTM
-from ehrsequencing.models.losses import DiscreteTimeSurvivalLoss, concordance_index
+from ehrsequencing.models.losses import DiscreteTimeSurvivalLoss
+from ehrsequencing.evaluation import concordance_index
 from ehrsequencing.synthetic.survival import DiscreteTimeSurvivalGenerator
 
 
@@ -303,7 +304,9 @@ def evaluate(model, dataloader, criterion, device):
     all_sequence_masks = torch.cat(all_sequence_masks, dim=0)
     
     # Compute C-index
-    c_index = concordance_index(all_hazards, all_event_times, all_event_indicators, all_sequence_masks)
+    # Risk = summed hazard over real visits (length-biased; see D3 in dev/tasks/todo.md)
+    risk_scores = (all_hazards * all_sequence_masks.float()).sum(dim=1)
+    c_index = concordance_index(risk_scores, all_event_times, all_event_indicators)
     
     return avg_loss, c_index
 

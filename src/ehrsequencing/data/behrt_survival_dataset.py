@@ -10,6 +10,8 @@ from torch.utils.data import Dataset
 from typing import List, Dict, Tuple, Optional
 import numpy as np
 
+from .survival_labels import censor_outside_window
+
 
 class BEHRTSurvivalDataset(Dataset):
     """
@@ -86,12 +88,14 @@ class BEHRTSurvivalDataset(Dataset):
             ages.extend([visit_age] * len(visit_codes))
             visit_ids.extend([visit_idx] * len(visit_codes))
         
-        # Truncate if too long
+        # Truncate if too long. A visit cut part-way through still counts as visible.
+        last_visible_visit = len(visits) - 1
         if len(codes) > self.max_seq_length:
             codes = codes[:self.max_seq_length]
             ages = ages[:self.max_seq_length]
             visit_ids = visit_ids[:self.max_seq_length]
-        
+            last_visible_visit = visit_ids[-1]
+
         # Create attention mask (1 for real codes, 0 for padding)
         seq_len = len(codes)
         attention_mask = [1] * seq_len
@@ -106,9 +110,12 @@ class BEHRTSurvivalDataset(Dataset):
         
         # Extract survival labels
         outcome = patient.get('outcome', {})
-        event_time = outcome.get('event_time', len(visits) - 1)
-        event_indicator = outcome.get('event_indicator', 0)
-        
+        event_time = int(outcome.get('event_time', last_visible_visit))
+        event_indicator = float(outcome.get('event_indicator', 0))
+        event_time, event_indicator = censor_outside_window(
+            event_time, event_indicator, last_visible_visit
+        )
+
         return {
             'codes': torch.tensor(codes, dtype=torch.long),
             'ages': torch.tensor(ages, dtype=torch.float),
@@ -116,7 +123,7 @@ class BEHRTSurvivalDataset(Dataset):
             'attention_mask': torch.tensor(attention_mask, dtype=torch.long),
             'event_time': torch.tensor(event_time, dtype=torch.long),
             'event_indicator': torch.tensor(event_indicator, dtype=torch.float),
-            'num_visits': torch.tensor(len(visits), dtype=torch.long)
+            'num_visits': torch.tensor(last_visible_visit + 1, dtype=torch.long)
         }
 
 

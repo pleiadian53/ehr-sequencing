@@ -44,8 +44,8 @@ from ehrsequencing.models.losses import (
     DiscreteTimeSurvivalLoss,
     PairwiseRankingLoss,
     HybridSurvivalLoss,
-    concordance_index,
 )
+from ehrsequencing.evaluation import concordance_index
 from ehrsequencing.data.hierarchical_survival_dataset import (
     HierarchicalSurvivalDataset,
     collate_hierarchical_survival,
@@ -323,31 +323,9 @@ def evaluate(
     all_event_times = torch.cat(all_event_times)
     all_event_indicators = torch.cat(all_event_indicators)
 
-    c_index = _concordance_index_from_risk(all_risk_scores, all_event_times, all_event_indicators)
+    c_index = concordance_index(all_risk_scores, all_event_times, all_event_indicators)
 
     return {'loss': total_loss / n_batches, 'c_index': c_index}
-
-
-def _concordance_index_from_risk(
-    risk_scores: torch.Tensor,
-    event_times: torch.Tensor,
-    event_indicators: torch.Tensor,
-) -> float:
-    """Compute C-index from scalar risk scores."""
-    concordant = 0
-    total = 0
-    n = len(risk_scores)
-    for i in range(n):
-        if event_indicators[i] == 0:
-            continue
-        for j in range(n):
-            if i == j:
-                continue
-            if event_times[j] > event_times[i]:
-                total += 1
-                if risk_scores[i] > risk_scores[j]:
-                    concordant += 1
-    return concordant / total if total > 0 else 0.5
 
 
 # ---------------------------------------------------------------------------

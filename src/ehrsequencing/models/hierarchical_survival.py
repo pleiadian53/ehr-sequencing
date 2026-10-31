@@ -29,6 +29,7 @@ from typing import Optional, Tuple, Dict
 from dataclasses import dataclass, field
 
 from .embeddings import AgeEmbedding, TimeEmbedding
+from .forecast import MultiHorizonHazardHead
 
 
 # ---------------------------------------------------------------------------
@@ -52,6 +53,8 @@ class HierarchicalSurvivalConfig:
     hazard_hidden_dim: int = 64
     dropout: float = 0.1
     pad_token: int = 0
+    causal: bool = True   # hazard at visit t sees visits <= t only (False: ablation only)
+    forecast_horizon: int = 0   # > 0 adds a MultiHorizonHazardHead (see models/forecast.py)
 
     @classmethod
     def small(cls, vocab_size: int) -> 'HierarchicalSurvivalConfig':
@@ -115,11 +118,33 @@ class CodeEmbedding(nn.Module):
         device = codes.device
 
         code_emb = self.code_embedding(codes)                          # (B, V, C, d)
+
+        # code positions within a visit, 0..C-1, same for all visits and batches
         positions = torch.arange(C, device=device)                     # (C,)
         pos_emb = self.pos_embedding(positions)                        # (C, d)
+        # NOTE: The positional embedding is not dependent on the visit index 
+        #       or patient index, only on the position of the code within the 
+        #       visit. Therefore, we create a single positional embedding for 
+        #       positions 0..C-1 and expand it to match the batch and visit dimensions.
+        # A position embedding represents the position of a code within a visit, not the visit index itself.
+        # Positional embeddings are shared across all visits and patients, so we expand them to match the batch and visit dimensions.
+    
         pos_emb = pos_emb.view(1, 1, C, -1).expand(B, V, -1, -1)     # (B, V, C, d)
+        # NOTE: 
+        # 1. pos_emb.view(1, 1, C, -1): 
+        # [C, d] → [1, 1, C, d]
+        # The leading singleton dimensions reserve places for the patient and visit axes.
+        # 2. pos_emb.expand(B, V, -1, -1)
+        # [1, 1, C, d] → [B, V, C, d]
+        # In expand, -1 means keep the existing size, rather than infer a missing size
 
-        emb = self.layer_norm(code_emb + pos_emb)
+        emb = self.layer_norm(code_emb + pos_emb)  # (B, V, C, d)
+        # NOTE: 
+        # The within-visit position embeddings are shared across all visits 
+        # and all patients. And keeping them makes the ordering convention 
+        # a meaningful part of data preparation.
+
+
         return self.dropout(emb)
 
 
@@ -159,6 +184,7 @@ class AttnPoolingVisitEncoder(nn.Module):
         """
         scores = (self.q * torch.tanh(self.W(e))).sum(-1)             # (B, V, C)
         scores = scores.masked_fill(~code_mask, float('-inf'))
+        # NOTE: padded slots get a score of −∞, so softmax gives them a weight of exactly 0
 
         # NaN guard: visits where all codes are padding → replace -inf with 0
         # so softmax produces uniform weights, then zero out via mask below.
@@ -169,7 +195,13 @@ class AttnPoolingVisitEncoder(nn.Module):
         alpha = alpha * code_mask.float()                              # zero out pad visits
 
         return (alpha.unsqueeze(-1) * e).sum(dim=2)                    # (B, V, d)
-
+        # NOTE: 
+        # 1. `unsqueeze(-1)` makes each code's single weight apply to all of that code's 
+        # features, then summing over codes gives one vector per visit.
+        #
+        # 2. The result is a weighted average of code embeddings, where weights are normalized 
+        # within each visit via softmax. Padded visits produce zero vectors due to the masking.
+ 
 
 # ---------------------------------------------------------------------------
 # Stage B: Across-visit encoder
@@ -253,6 +285,7 @@ class TimelineEncoder(nn.Module):
         n_heads: Number of attention heads.
         n_layers: Number of transformer encoder layers.
         dropout: Dropout probability.
+        causal: If True, visit t attends only to visits <= t.
     """
 
     def __init__(
@@ -261,8 +294,10 @@ class TimelineEncoder(nn.Module):
         n_heads: int = 4,
         n_layers: int = 2,
         dropout: float = 0.1,
+        causal: bool = True,
     ):
         super().__init__()
+        self.causal = causal
         encoder_layer = nn.TransformerEncoderLayer(
             d_model=hidden_dim,
             nhead=n_heads,
@@ -287,7 +322,12 @@ class TimelineEncoder(nn.Module):
         """
         # TransformerEncoder expects src_key_padding_mask=True where tokens should be IGNORED
         padding_mask = ~visit_mask                                     # (B, V)
-        return self.transformer(x, src_key_padding_mask=padding_mask)
+        causal_mask = None
+        if self.causal:
+            V = x.shape[1]
+            causal_mask = torch.triu(torch.ones(V, V, dtype=torch.bool, device=x.device),
+                                     diagonal=1)                       # True = later visit
+        return self.transformer(x, mask=causal_mask, src_key_padding_mask=padding_mask)
 
 
 # ---------------------------------------------------------------------------
@@ -348,6 +388,7 @@ class HierarchicalBEHRTForSurvival(nn.Module):
             n_heads=config.n_heads,
             n_layers=config.n_layers_visit,
             dropout=config.dropout,
+            causal=config.causal,
         )
 
         self.hazard_head = nn.Sequential(
@@ -358,6 +399,42 @@ class HierarchicalBEHRTForSurvival(nn.Module):
             nn.Linear(config.hazard_hidden_dim, 1),
             nn.Sigmoid(),
         )
+
+        self.forecast_head = None
+        if config.forecast_horizon > 0:
+            self.forecast_head = MultiHorizonHazardHead(
+                d, config.forecast_horizon, config.hazard_hidden_dim, config.dropout)
+
+    def encode(
+        self,
+        codes: torch.Tensor,
+        ages: torch.Tensor,
+        time_deltas: torch.Tensor,
+        code_mask: torch.Tensor,
+        visit_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """Contextualized visit states z: (B, V, d). Arguments as in ``forward``."""
+        # Stage A: codes → visit embeddings
+        e = self.code_embedding(codes)                                 # (B, V, C, d)
+        u = self.visit_encoder(e, code_mask)                          # (B, V, d)
+
+        # Stage B: visit embeddings → contextualized visit states
+        x = self.visit_time_embedding(u, ages, time_deltas)           # (B, V, d)
+        return self.timeline_encoder(x, visit_mask)                   # (B, V, d)
+
+    def forecast(
+        self,
+        codes: torch.Tensor,
+        ages: torch.Tensor,
+        time_deltas: torch.Tensor,
+        code_mask: torch.Tensor,
+        visit_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """Forecast hazards (B, V, H): h[b, t, k-1] for visit t+k from visits <= t."""
+        if self.forecast_head is None:
+            raise RuntimeError("set config.forecast_horizon > 0 to use forecast()")
+        z = self.encode(codes, ages, time_deltas, code_mask, visit_mask)
+        return self.forecast_head(z) * visit_mask.unsqueeze(-1).float()
 
     def forward(
         self,
@@ -383,13 +460,7 @@ class HierarchicalBEHRTForSurvival(nn.Module):
             hazards: (B, V) — discrete-time hazard at each visit (0 for padded visits)
             OR (hazards, visit_embeddings) if return_visit_embeddings=True
         """
-        # Stage A: codes → visit embeddings
-        e = self.code_embedding(codes)                                 # (B, V, C, d)
-        u = self.visit_encoder(e, code_mask)                          # (B, V, d)
-
-        # Stage B: visit embeddings → contextualized visit states
-        x = self.visit_time_embedding(u, ages, time_deltas)           # (B, V, d)
-        z = self.timeline_encoder(x, visit_mask)                      # (B, V, d)
+        z = self.encode(codes, ages, time_deltas, code_mask, visit_mask)   # (B, V, d)
 
         # Survival head
         hazards = self.hazard_head(z).squeeze(-1)                     # (B, V)

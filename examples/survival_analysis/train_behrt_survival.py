@@ -35,8 +35,8 @@ from ehrsequencing.models.losses import (
     DiscreteTimeSurvivalLoss,
     PairwiseRankingLoss,
     HybridSurvivalLoss,
-    concordance_index
 )
+from ehrsequencing.evaluation import concordance_index
 from ehrsequencing.data.behrt_survival_dataset import (
     BEHRTSurvivalDataset,
     collate_behrt_survival,
@@ -261,36 +261,24 @@ def train_epoch(
         
         # Forward pass
         hazards = model(codes, ages, visit_ids, attention_mask)
-        
+        sequence_mask = BEHRTForSurvival.visit_mask_from_tokens(
+            visit_ids, attention_mask, hazards.shape[1]
+        )
+
         # Compute loss
         if loss_type == 'nll':
-            # NLL loss needs sequence mask (derived from visit_ids and attention_mask)
-            max_visits = visit_ids.max().item() + 1
-            sequence_mask = torch.zeros(codes.size(0), max_visits, device=device)
-            for b in range(codes.size(0)):
-                for v in range(max_visits):
-                    if ((visit_ids[b] == v) & (attention_mask[b] == 1)).any():
-                        sequence_mask[b, v] = 1
-            
             loss = loss_fn(hazards, event_times, event_indicators, sequence_mask)
             total_loss += loss.item()
-        
+
         elif loss_type == 'ranking':
             # Ranking loss needs risk scores
-            risk_scores = model.compute_risk_score(hazards)
+            risk_scores = model.compute_risk_score(hazards, visit_mask=sequence_mask)
             loss = loss_fn(risk_scores, event_times, event_indicators)
             total_loss += loss.item()
-        
+
         else:  # hybrid
             # Hybrid needs both
-            max_visits = visit_ids.max().item() + 1
-            sequence_mask = torch.zeros(codes.size(0), max_visits, device=device)
-            for b in range(codes.size(0)):
-                for v in range(max_visits):
-                    if ((visit_ids[b] == v) & (attention_mask[b] == 1)).any():
-                        sequence_mask[b, v] = 1
-            
-            risk_scores = model.compute_risk_score(hazards)
+            risk_scores = model.compute_risk_score(hazards, visit_mask=sequence_mask)
             loss, loss_dict = loss_fn(
                 hazards, risk_scores, event_times, event_indicators, sequence_mask
             )
@@ -341,32 +329,21 @@ def evaluate(
             
             # Forward pass
             hazards = model(codes, ages, visit_ids, attention_mask)
-            risk_scores = model.compute_risk_score(hazards)
-            
+            sequence_mask = BEHRTForSurvival.visit_mask_from_tokens(
+                visit_ids, attention_mask, hazards.shape[1]
+            )
+            risk_scores = model.compute_risk_score(hazards, visit_mask=sequence_mask)
+
             # Compute loss
             if loss_type == 'nll':
-                max_visits = visit_ids.max().item() + 1
-                sequence_mask = torch.zeros(codes.size(0), max_visits, device=device)
-                for b in range(codes.size(0)):
-                    for v in range(max_visits):
-                        if ((visit_ids[b] == v) & (attention_mask[b] == 1)).any():
-                            sequence_mask[b, v] = 1
-                
                 loss = loss_fn(hazards, event_times, event_indicators, sequence_mask)
                 total_loss += loss.item()
-            
+
             elif loss_type == 'ranking':
                 loss = loss_fn(risk_scores, event_times, event_indicators)
                 total_loss += loss.item()
-            
+
             else:  # hybrid
-                max_visits = visit_ids.max().item() + 1
-                sequence_mask = torch.zeros(codes.size(0), max_visits, device=device)
-                for b in range(codes.size(0)):
-                    for v in range(max_visits):
-                        if ((visit_ids[b] == v) & (attention_mask[b] == 1)).any():
-                            sequence_mask[b, v] = 1
-                
                 loss, loss_dict = loss_fn(
                     hazards, risk_scores, event_times, event_indicators, sequence_mask
                 )
@@ -384,9 +361,7 @@ def evaluate(
     all_event_times = torch.cat(all_event_times)
     all_event_indicators = torch.cat(all_event_indicators)
     
-    # Convert risk scores to hazards format for concordance_index function
-    # (it expects hazards but we can use risk scores directly)
-    c_index = concordance_index_from_risk(
+    c_index = concordance_index(
         all_risk_scores, all_event_times, all_event_indicators
     )
     
@@ -394,32 +369,6 @@ def evaluate(
         'loss': total_loss / n_batches,
         'c_index': c_index
     }
-
-
-def concordance_index_from_risk(
-    risk_scores: torch.Tensor,
-    event_times: torch.Tensor,
-    event_indicators: torch.Tensor
-) -> float:
-    """Compute C-index from risk scores."""
-    batch_size = len(risk_scores)
-    concordant = 0
-    total = 0
-    
-    for i in range(batch_size):
-        if event_indicators[i] == 0:
-            continue
-        
-        for j in range(batch_size):
-            if i == j:
-                continue
-            
-            if event_times[j] > event_times[i]:
-                total += 1
-                if risk_scores[i] > risk_scores[j]:
-                    concordant += 1
-    
-    return concordant / total if total > 0 else 0.5
 
 
 def main():

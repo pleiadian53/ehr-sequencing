@@ -17,7 +17,7 @@ import numpy as np
 from pathlib import Path
 
 from ehrsequencing.models.behrt_survival import BEHRTForSurvival, BEHRTSurvivalConfig
-from ehrsequencing.models.losses import DiscreteTimeSurvivalLoss, concordance_index
+from ehrsequencing.models.losses import DiscreteTimeSurvivalLoss
 from ehrsequencing.data.behrt_survival_dataset import (
     BEHRTSurvivalDataset,
     collate_behrt_survival

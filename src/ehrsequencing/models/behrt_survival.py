@@ -17,6 +17,7 @@ from typing import Optional, Tuple, Dict
 from dataclasses import dataclass
 
 from .behrt import BEHRT, BEHRTConfig
+from .forecast import MultiHorizonHazardHead
 
 
 @dataclass
@@ -30,6 +31,8 @@ class BEHRTSurvivalConfig:
     use_lora: bool = False
     lora_rank: int = 16
     lora_alpha: int = 32
+    causal: bool = True   # hazard at visit t sees visits <= t only (False: ablation only)
+    forecast_horizon: int = 0   # > 0 adds a MultiHorizonHazardHead (see models/forecast.py)
     
     @classmethod
     def from_pretrained_small(cls, vocab_size: int, freeze_behrt: bool = False) -> 'BEHRTSurvivalConfig':
@@ -131,7 +134,37 @@ class BEHRTForSurvival(nn.Module):
             nn.Linear(config.hazard_hidden_dim, 1),
             nn.Sigmoid()  # Ensure hazard in (0, 1)
         )
-    
+
+        self.forecast_head = None
+        if config.forecast_horizon > 0:
+            self.forecast_head = MultiHorizonHazardHead(
+                behrt_hidden_dim, config.forecast_horizon, config.hazard_hidden_dim, config.dropout)
+
+    def forecast(
+        self,
+        codes: torch.Tensor,
+        ages: torch.Tensor,
+        visit_ids: torch.Tensor,
+        attention_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """
+        Forecast hazards (batch, max_visits, H): h[b, t, k-1] for visit t+k from visits <= t.
+        Arguments as in ``forward``; max_visits = visit_ids.max() + 1 for the batch.
+        """
+        if self.forecast_head is None:
+            raise RuntimeError("set config.forecast_horizon > 0 to use forecast()")
+        code_embeddings = self.behrt(
+            codes=codes,
+            ages=ages,
+            visit_ids=visit_ids,
+            attention_mask=attention_mask,
+            visit_causal=self.config.causal,
+        )
+        visit_embeddings, visit_mask = self.aggregate_visits(
+            code_embeddings, visit_ids, attention_mask
+        )
+        return self.forecast_head(visit_embeddings) * visit_mask.unsqueeze(-1)
+
     def aggregate_visits(
         self,
         code_embeddings: torch.Tensor,
@@ -223,12 +256,13 @@ class BEHRTForSurvival(nn.Module):
             OR
             (hazards, visit_embeddings) if return_visit_embeddings=True
         """
-        # BEHRT encoding (bidirectional context within visits)
+        # BEHRT encoding: two-way within a visit; across visits only earlier ones if causal
         code_embeddings = self.behrt(
             codes=codes,
             ages=ages,
             visit_ids=visit_ids,
-            attention_mask=attention_mask
+            attention_mask=attention_mask,
+            visit_causal=self.config.causal,
         )  # (batch, seq_len, hidden_dim)
         
         # Aggregate to visit-level
@@ -248,6 +282,31 @@ class BEHRTForSurvival(nn.Module):
         
         return hazards
     
+    @staticmethod
+    def visit_mask_from_tokens(
+        visit_ids: torch.Tensor,
+        attention_mask: torch.Tensor,
+        num_visits: int,
+    ) -> torch.Tensor:
+        """
+        Visit-level mask matching the hazards returned by ``forward``.
+
+        A visit is real if at least one non-padding code belongs to it (the same
+        rule ``aggregate_visits`` uses).
+
+        Args:
+            visit_ids:      (batch, seq_len) - Visit ID for each code
+            attention_mask: (batch, seq_len) - 1 for real codes, 0 for padding
+            num_visits:     Width of the hazards tensor (``hazards.shape[1]``)
+
+        Returns:
+            visit_mask: (batch, num_visits) float - 1 for real visits, 0 for padding
+        """
+        v_range = torch.arange(num_visits, device=visit_ids.device).view(1, 1, -1)
+        in_visit = visit_ids.unsqueeze(2) == v_range                  # (B, L, V)
+        real = attention_mask.bool().unsqueeze(2)                     # (B, L, 1)
+        return (in_visit & real).any(dim=1).float()
+
     def compute_risk_score(
         self,
         hazards: torch.Tensor,
@@ -261,7 +320,9 @@ class BEHRTForSurvival(nn.Module):
             hazards: (batch, max_visits) - Predicted hazards
             time_horizon: Optional time point for risk (None = mean hazard over real visits)
             visit_mask: (batch, max_visits) bool/float — real visits for normalization.
-                        If None, mean over all positions.
+                        If None, mean over all positions, which is length-biased and
+                        depends on the batch's widest patient; always pass it for
+                        evaluation (see ``visit_mask_from_tokens``).
         
         Returns:
             risk_scores: (batch,) - Risk scores for ranking

@@ -9,7 +9,6 @@ from .losses import (
     DiscreteTimeSurvivalLoss,
     PairwiseRankingLoss,
     HybridSurvivalLoss,
-    concordance_index
 )
 
 __all__ = [
@@ -23,5 +22,4 @@ __all__ = [
     'DiscreteTimeSurvivalLoss',
     'PairwiseRankingLoss',
     'HybridSurvivalLoss',
-    'concordance_index'
 ]

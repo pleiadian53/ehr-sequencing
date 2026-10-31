@@ -9,6 +9,8 @@ import torch
 import torch.nn as nn
 from typing import Optional, Tuple
 
+from .forecast import MultiHorizonHazardHead
+
 
 class DiscreteTimeSurvivalLSTM(nn.Module):
     """
@@ -46,6 +48,7 @@ class DiscreteTimeSurvivalLSTM(nn.Module):
         num_layers: int = 1,
         dropout: float = 0.1,
         bidirectional: bool = False,
+        forecast_horizon: int = 0,
     ):
         """
         Args:
@@ -56,6 +59,7 @@ class DiscreteTimeSurvivalLSTM(nn.Module):
             dropout: Dropout probability (applied between LSTM layers)
             bidirectional: Whether to use bidirectional LSTM
                           Note: For causal modeling, this should be False
+            forecast_horizon: > 0 adds a MultiHorizonHazardHead (see models/forecast.py)
         """
         super().__init__()
         
@@ -91,6 +95,37 @@ class DiscreteTimeSurvivalLSTM(nn.Module):
             nn.Linear(hidden_dim, 1),
             nn.Sigmoid()  # Ensure hazard in (0, 1)
         )
+
+        self.forecast_head = None
+        if forecast_horizon > 0:
+            if bidirectional:
+                raise ValueError("forecasting needs a causal encoder: bidirectional must be False")
+            self.forecast_head = MultiHorizonHazardHead(
+                lstm_output_dim, forecast_horizon, hidden_dim, dropout)
+
+    def encode(
+        self,
+        visit_codes: torch.Tensor,
+        visit_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """LSTM states per visit: [B, V, hidden]. Arguments as in ``forward``."""
+        embeddings = self.embedding(visit_codes)                                  # [B, V, C, E]
+        visit_vectors = (embeddings * visit_mask.unsqueeze(-1).float()).sum(dim=2)
+        visit_vectors = visit_vectors / visit_mask.sum(dim=2, keepdim=True).clamp(min=1)
+        lstm_out, _ = self.lstm(visit_vectors)
+        return lstm_out
+
+    def forecast(
+        self,
+        visit_codes: torch.Tensor,
+        visit_mask: torch.Tensor,
+        sequence_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """Forecast hazards [B, V, H]: h[b, t, k-1] for visit t+k from visits <= t."""
+        if self.forecast_head is None:
+            raise RuntimeError("set forecast_horizon > 0 to use forecast()")
+        z = self.encode(visit_codes, visit_mask)
+        return self.forecast_head(z) * sequence_mask.unsqueeze(-1).float()
     
     def forward(
         self,
@@ -112,23 +147,9 @@ class DiscreteTimeSurvivalLSTM(nn.Module):
         Returns:
             hazards: Predicted hazard at each visit. Shape: [batch_size, num_visits]
         """
-        batch_size, num_visits, max_codes = visit_codes.shape
-        
-        # Embed codes: [B, V, C, E]
-        embeddings = self.embedding(visit_codes)
-        
-        # Aggregate codes within each visit (mean pooling)
-        # Expand mask for broadcasting: [B, V, C, 1]
-        visit_mask_expanded = visit_mask.unsqueeze(-1).float()
-        
-        # Sum embeddings and normalize by number of codes
-        visit_vectors = (embeddings * visit_mask_expanded).sum(dim=2)  # [B, V, E]
-        num_codes_per_visit = visit_mask.sum(dim=2, keepdim=True).clamp(min=1)  # [B, V, 1]
-        visit_vectors = visit_vectors / num_codes_per_visit  # [B, V, E]
-        
-        # LSTM over visits: [B, V, H]
-        lstm_out, _ = self.lstm(visit_vectors)
-        
+        # Mean-pool codes within each visit, then LSTM over visits: [B, V, H]
+        lstm_out = self.encode(visit_codes, visit_mask)
+
         # Map to hazards: [B, V, 1] -> [B, V]
         hazards = self.hazard_head(lstm_out).squeeze(-1)
         

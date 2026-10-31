@@ -63,7 +63,8 @@ from ehrsequencing.data.adapters.synthea import SyntheaAdapter
 from ehrsequencing.data.visit_grouper import VisitGrouper
 from ehrsequencing.data.sequence_builder import PatientSequenceBuilder
 from ehrsequencing.models.survival_lstm import DiscreteTimeSurvivalLSTM
-from ehrsequencing.models.losses import DiscreteTimeSurvivalLoss, concordance_index
+from ehrsequencing.models.losses import DiscreteTimeSurvivalLoss
+from ehrsequencing.evaluation import concordance_index
 from ehrsequencing.synthetic.survival import DiscreteTimeSurvivalGenerator
 
 
@@ -280,53 +281,6 @@ def train_epoch(model, dataloader, criterion, optimizer, device, grad_clip=None)
     return total_loss / len(dataloader)
 
 
-def concordance_index_from_risk_scores(
-    risk_scores: torch.Tensor,
-    event_times: torch.Tensor,
-    event_indicators: torch.Tensor,
-) -> float:
-    """
-    Compute concordance index from pre-computed risk scores.
-    
-    Args:
-        risk_scores: Risk scores for each patient. Shape: [batch_size]
-        event_times: Event or censoring times. Shape: [batch_size]
-        event_indicators: 1 if event observed, 0 if censored. Shape: [batch_size]
-    
-    Returns:
-        C-index value in [0, 1]. Higher is better. 0.5 = random.
-    """
-    batch_size = risk_scores.shape[0]
-    
-    concordant = 0
-    discordant = 0
-    total = 0
-    
-    for i in range(batch_size):
-        # Only use patients with observed events as index cases
-        if event_indicators[i] == 0:
-            continue
-        
-        for j in range(batch_size):
-            if i == j:
-                continue
-            
-            # Compare pairs where times are different
-            if event_times[j] > event_times[i]:
-                total += 1
-                # Concordant: patient with earlier event has higher risk
-                if risk_scores[i] > risk_scores[j]:
-                    concordant += 1
-                elif risk_scores[i] < risk_scores[j]:
-                    discordant += 1
-                # Ties are ignored
-    
-    if total == 0:
-        return 0.5  # No comparable pairs
-    
-    return concordant / total
-
-
 def evaluate(model, dataloader, criterion, device):
     """Evaluate model."""
     model.eval()
@@ -362,7 +316,7 @@ def evaluate(model, dataloader, criterion, device):
     all_event_indicators = torch.cat(all_event_indicators, dim=0)
     
     # Compute C-index using risk scores
-    c_index = concordance_index_from_risk_scores(all_risk_scores, all_event_times, all_event_indicators)
+    c_index = concordance_index(all_risk_scores, all_event_times, all_event_indicators)
     
     return avg_loss, c_index
 

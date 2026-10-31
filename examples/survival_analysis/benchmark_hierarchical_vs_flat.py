@@ -31,6 +31,7 @@ from ehrsequencing.models.hierarchical_survival import (
 )
 from ehrsequencing.models.behrt_survival import BEHRTForSurvival, BEHRTSurvivalConfig
 from ehrsequencing.models.losses import DiscreteTimeSurvivalLoss
+from ehrsequencing.evaluation import concordance_index
 from ehrsequencing.data.hierarchical_survival_dataset import (
     HierarchicalSurvivalDataset,
     collate_hierarchical_survival,
@@ -56,23 +57,6 @@ def set_seed(seed: int):
     np.random.seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-
-
-def _concordance_index(risk_scores, event_times, event_indicators) -> float:
-    concordant = 0
-    total = 0
-    n = len(risk_scores)
-    for i in range(n):
-        if event_indicators[i] == 0:
-            continue
-        for j in range(n):
-            if i == j:
-                continue
-            if event_times[j] > event_times[i]:
-                total += 1
-                if risk_scores[i] > risk_scores[j]:
-                    concordant += 1
-    return concordant / total if total > 0 else 0.5
 
 
 def split_sequences(sequences: List[Dict], train_r=0.7, val_r=0.15, seed=42):
@@ -211,18 +195,14 @@ def flat_step(model, batch, loss_fn, device):
     # Replace any NaN hazards (degenerate batches) with zeros
     hazards = torch.nan_to_num(hazards, nan=0.0)
 
-    # Build visit_mask vectorized: (B', max_v)
-    vid_exp = visit_ids.unsqueeze(2)                               # (B', L, 1)
-    v_range = torch.arange(max_v, device=device).view(1, 1, max_v)  # (1,1,V)
-    valid   = attn_mask.bool().unsqueeze(2)                        # (B', L, 1)
-    visit_mask = ((vid_exp == v_range) & valid).any(dim=1).float()  # (B', V)
+    visit_mask = BEHRTForSurvival.visit_mask_from_tokens(visit_ids, attn_mask, max_v)  # (B', V)
 
-    # Clamp event_times per sample to that sample's last real visit
+    # Guard only: the dataset already censors events cut off by truncation
     last_visit = visit_mask.long().sum(dim=1) - 1                  # (B',)
     event_times = torch.min(event_times, last_visit.clamp(min=0))
 
     loss = loss_fn(hazards, event_times, event_inds, visit_mask)
-    risk = model.compute_risk_score(hazards)
+    risk = model.compute_risk_score(hazards, visit_mask=visit_mask)
     return loss, risk, event_times, event_inds
 
 
@@ -285,7 +265,7 @@ def _eval_c_index(model, loader, device, mode: str) -> float:
             all_risk.append(risk.cpu())
             all_et.append(et.cpu())
             all_ei.append(ei.cpu())
-    return _concordance_index(
+    return concordance_index(
         torch.cat(all_risk), torch.cat(all_et), torch.cat(all_ei)
     )
 

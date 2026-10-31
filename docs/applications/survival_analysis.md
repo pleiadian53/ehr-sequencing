@@ -329,7 +329,7 @@ for epoch in range(epochs):
 ### 3. Evaluation
 
 ```python
-from ehrsequencing.models.losses import concordance_index
+from ehrsequencing.evaluation import concordance_index
 
 # Compute C-index
 c_index = concordance_index(

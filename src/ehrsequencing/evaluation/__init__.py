@@ -2,5 +2,6 @@
 Evaluation metrics and visualization tools.
 """
 
-# from ehrsequencing.evaluation.metrics import *
-# from ehrsequencing.evaluation.visualization import *
+from .survival_metrics import concordance_index
+
+__all__ = ['concordance_index']

@@ -45,9 +45,9 @@ class BEHRTConfig:
             f"hidden_dim ({self.hidden_dim}) must be divisible by num_heads ({self.num_heads})"
     
     @classmethod
-    def small(cls, vocab_size: int) -> 'BEHRTConfig':
+    def small(cls, vocab_size: int, **overrides) -> 'BEHRTConfig':
         """Small model config for local development (M1 16GB)."""
-        return cls(
+        return cls(**{**dict(
             vocab_size=vocab_size,
             embedding_dim=64,
             hidden_dim=128,
@@ -55,12 +55,12 @@ class BEHRTConfig:
             num_heads=4,
             max_position=512,  # Support full sequence length
             dropout=0.1
-        )
+        ), **overrides})
     
     @classmethod
-    def medium(cls, vocab_size: int) -> 'BEHRTConfig':
+    def medium(cls, vocab_size: int, **overrides) -> 'BEHRTConfig':
         """Medium model config for local/small GPU."""
-        return cls(
+        return cls(**{**dict(
             vocab_size=vocab_size,
             embedding_dim=128,
             hidden_dim=256,
@@ -68,12 +68,12 @@ class BEHRTConfig:
             num_heads=8,
             max_position=512,
             dropout=0.1
-        )
+        ), **overrides})
     
     @classmethod
-    def large(cls, vocab_size: int) -> 'BEHRTConfig':
+    def large(cls, vocab_size: int, **overrides) -> 'BEHRTConfig':
         """Large model config for cloud GPU (A40)."""
-        return cls(
+        return cls(**{**dict(
             vocab_size=vocab_size,
             embedding_dim=256,
             hidden_dim=512,
@@ -81,7 +81,7 @@ class BEHRTConfig:
             num_heads=8,
             max_position=512,
             dropout=0.1
-        )
+        ), **overrides})
 
 
 class BEHRT(nn.Module):
@@ -150,7 +150,8 @@ class BEHRT(nn.Module):
         codes: torch.Tensor,
         ages: torch.Tensor,
         visit_ids: torch.Tensor,
-        attention_mask: Optional[torch.Tensor] = None
+        attention_mask: Optional[torch.Tensor] = None,
+        visit_causal: bool = False,
     ) -> torch.Tensor:
         """
         Forward pass through BEHRT.
@@ -161,6 +162,10 @@ class BEHRT(nn.Module):
             visit_ids: Visit IDs (0-indexed). Shape: [batch_size, seq_length]
             attention_mask: Mask for valid positions (1=valid, 0=padding).
                           Shape: [batch_size, seq_length]
+            visit_causal: If True, a code may attend only to codes from its own and
+                          earlier visits (two-way within a visit), so the output at
+                          visit t never depends on visits after t. Default False
+                          (two-way, as used for MLM pre-training).
         
         Returns:
             Sequence representations. Shape: [batch_size, seq_length, hidden_dim]
@@ -178,9 +183,17 @@ class BEHRT(nn.Module):
         else:
             src_key_padding_mask = None
         
+        # Block-causal mask over visits: True where the key's visit is later than
+        # the query's. Shape (batch * heads, L, L), as nn.TransformerEncoder expects.
+        mask = None
+        if visit_causal:
+            mask = visit_ids.unsqueeze(1) > visit_ids.unsqueeze(2)
+            mask = mask.repeat_interleave(self.config.num_heads, dim=0)
+
         # Pass through transformer encoder
         hidden_states = self.encoder(
             hidden_states,
+            mask=mask,
             src_key_padding_mask=src_key_padding_mask
         )
         
