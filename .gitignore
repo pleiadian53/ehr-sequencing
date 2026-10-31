@@ -66,12 +66,14 @@ runpods/
 runpods/**/*
 !runpods.example/
 !runpods.example/**/*
-data/                   # Data files
-data-exp/              # Experimental data
-data-in/               # Input data
-checkpoints/           # Model checkpoints
-results/               # Experiment results
-runs/                  # MLflow/TensorBoard runs
+# Root-level data and run artifacts. Anchored with a leading "/" so that
+# src/ehrsequencing/data/ is not matched; comments must be on their own line.
+/data/
+/data-exp/
+/data-in/
+/checkpoints/
+/results/
+/runs/
 *.log
 
 # Experiment artifacts (selective tracking)
@@ -148,3 +150,10 @@ legacy/demo/word_rnn/
 .cursor/
 .windsurf/
 tasks/
+
+# ops/ (SkyPilot + RunPod): generated task YAMLs and results fetched from pods
+/ops/configs/skypilot/generated/
+/output/
+# No effect on git (it never tracks .git/), but SkyPilot's workdir rsync reads this
+# file as exclude rules, and the pod doesn't need the repo history (~120 MB).
+/.git/

@@ -1,0 +1,68 @@
+# Remote-GPU infrastructure defaults for ehr-sequencing.
+#
+# SkyPilot orchestrates; RunPod is the provider (a config value, not hard-coded).
+# Edit once; override per run on the CLI, e.g.
+#   python ops/run_pipeline.py --gpu a40 --no-volume -- <cmd>
+#   python ops/provision_cluster.py --gpu a40 --dry-run
+
+# GPU key from ops.gpu_runner.GPU_SPECS:
+#   rtx2000ada rtxa4000 rtxa4500 rtxa5000 rtx4000ada | l4 a40 rtx4090 rtx5090 | a100 h100
+# Workloads here are small (BEHRT/LSTM, 2K-20K synthetic patients), so a budget
+# card is right. rtx4000ada: 20 GB VRAM, 8 vCPU, 47 GB RAM, ~$0.28/hr. (rtxa5000
+# is ~$0.27/hr but only 3 vCPU / 25 GB RAM -- synthetic data generation and batch
+# collation are CPU-side.) Use a40 (48 GB) for medium/large model sweeps.
+gpu: rtx4000ada
+cloud: runpod
+
+# NGC PyTorch image: CUDA torch preinstalled, Python 3.12. The package is
+# installed with --no-deps so this torch is never replaced (see setup below).
+docker_image: nvcr.io/nvidia/pytorch:25.02-py3
+
+# RunPod network volume: persists outputs + pip cache across pod lifecycles. This
+# reuses the shared "AI lab extension" volume (CA-MTL-1) used by sibling projects;
+# the pod is auto-placed in the volume's datacenter. Everything for this repo is
+# namespaced under /runpod-volume/ehr-sequencing/ so projects never collide.
+# Set use_volume: false (or pass --no-volume) to run anywhere RunPod has
+# capacity -- outputs then live only on the pod until fetched.
+use_volume: true
+volume_name: "AI lab extension"
+volume_mount: /runpod-volume
+volume_namespace: ehr-sequencing
+
+# Optional staged dataset, linked on the pod as <data_prefix>/<data_path>.
+# Empty by default: the survival benchmarks generate synthetic cohorts on the fly
+# (--data-scale smoke|local|pod), so nothing needs staging. When a job needs real
+# data, stage it once with ops/stage_data.py and set e.g. data_path: synthea/v1.
+data_prefix: data
+data_path: ""
+
+# Repo-relative results dir. On the pod it is a symlink into the volume
+# (/runpod-volume/ehr-sequencing/output); after a run it is rsynced back to the
+# local output/ (git-ignored). Point jobs at it: --output-dir output/<run-name>.
+output_dir: output
+
+# Runtime deps installed after `pip install --no-deps -e .` (torch comes from
+# the image). Mirrors pyproject's runtime deps minus torch and the extras the
+# survival / sequence-model code paths don't import (gensim, umap-learn, plotly
+# -- add them via extra_setup if a job needs them).
+pip_packages:
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - lifelines>=0.27
+  - scikit-survival>=0.23
+  - matplotlib
+  - seaborn
+  - tqdm
+  - pyyaml
+  - psutil
+
+# Extra setup shell commands (run after the installs). Examples:
+#   extra_setup: "pip install gensim umap-learn plotly"
+#   extra_setup: "pip install jupyterlab ipykernel wandb python-dotenv"
+extra_setup: ""
+
+# Extra environment variables for the pod (written into the generated YAML, so
+# keep secrets out of here; generated YAMLs are git-ignored but stay on disk).
+envs: {}
