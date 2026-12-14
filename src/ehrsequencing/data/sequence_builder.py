@@ -6,7 +6,7 @@ for downstream models (LSTM, Transformer, etc.).
 """
 
 from dataclasses import dataclass
-from typing import List, Dict, Optional, Any
+from typing import List, Dict, Iterable, Mapping, Optional, Any, Union
 import numpy as np
 import torch
 from torch.utils.data import Dataset
@@ -15,6 +15,15 @@ import logging
 from .visit_grouper import Visit
 
 logger = logging.getLogger(__name__)
+
+# Visits of several patients: the dictionary that VisitGrouper.group_by_patient returns,
+# or a list with one list of visits per patient
+PatientVisits = Union[Mapping[str, List[Visit]], Iterable[List[Visit]]]
+
+
+def _visits_per_patient(patient_visits: PatientVisits) -> Iterable[List[Visit]]:
+    """One list of visits per patient, from either form of PatientVisits."""
+    return patient_visits.values() if isinstance(patient_visits, Mapping) else patient_visits
 
 
 @dataclass
@@ -143,14 +152,15 @@ class PatientSequenceBuilder:
     
     def build_sequences(
         self,
-        patient_visits: List[List[Visit]],
+        patient_visits: PatientVisits,
         min_visits: int = 2
     ) -> List[PatientSequence]:
         """
         Build patient sequences from visit data.
         
         Args:
-            patient_visits: List of lists of visits, where each inner list is for one patient
+            patient_visits: Dictionary mapping patient_id to list of visits, or a list
+                with one list of visits per patient
             min_visits: Minimum number of visits required (default: 2)
         
         Returns:
@@ -158,7 +168,7 @@ class PatientSequenceBuilder:
         """
         sequences = []
         
-        for visits in patient_visits:
+        for visits in _visits_per_patient(patient_visits):
             if not visits or len(visits) < min_visits:
                 continue
             
@@ -181,14 +191,15 @@ class PatientSequenceBuilder:
     
     def build_vocabulary(
         self,
-        patient_visits: List[List[Visit]],
+        patient_visits: PatientVisits,
         min_frequency: int = 1
     ) -> Dict[str, int]:
         """
         Build vocabulary from patient visit data.
         
         Args:
-            patient_visits: List of lists of visits
+            patient_visits: Dictionary mapping patient_id to list of visits, or a list
+                with one list of visits per patient
             min_frequency: Minimum code frequency to include in vocab
         
         Returns:
@@ -196,7 +207,7 @@ class PatientSequenceBuilder:
         """
         # Count code frequencies
         code_counts = {}
-        for visits in patient_visits:
+        for visits in _visits_per_patient(patient_visits):
             for visit in visits:
                 for code in visit.get_all_codes():
                     code_counts[code] = code_counts.get(code, 0) + 1

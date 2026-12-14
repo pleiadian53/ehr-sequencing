@@ -229,6 +229,14 @@ class TestPatientSequenceBuilder:
         assert sequence.sequence_length == 3
         assert len(sequence.visits) == 3
     
+    def test_dict_and_list_of_visits_are_equivalent(self, sample_visits):
+        """The grouper's dictionary and a plain list of visit lists give the same result."""
+        as_dict, as_list = {'patient_1': sample_visits}, [sample_visits]
+        a, b = PatientSequenceBuilder(), PatientSequenceBuilder()
+        
+        assert a.build_vocabulary(as_dict) == b.build_vocabulary(as_list)
+        assert a.build_sequences(as_dict) == b.build_sequences(as_list)
+    
     def test_encode_sequence(self, sample_visits):
         """Test encoding a patient sequence."""
         patient_visits = {'patient_1': sample_visits}
