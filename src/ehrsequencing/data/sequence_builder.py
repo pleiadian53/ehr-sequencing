@@ -236,11 +236,11 @@ class PatientSequenceBuilder:
             return_tensors: Whether to return PyTorch tensors
         
         Returns:
-            Dictionary with:
+            Dictionary with (num_visits = max_visits; longer sequences keep the most recent visits):
                 - visit_codes: [num_visits, max_codes_per_visit]
                 - visit_mask: [num_visits, max_codes_per_visit]
                 - sequence_mask: [num_visits]
-                - time_deltas: [num_visits - 1]
+                - time_deltas: [num_visits - 1], days from visit i to visit i + 1
         """
         # Get code sequence
         code_sequence = sequence.get_code_sequence(self.use_semantic_order)
@@ -280,12 +280,12 @@ class PatientSequenceBuilder:
             visit_masks.append([0] * self.max_codes_per_visit)
             sequence_mask.append(0)
         
-        # Get time deltas
+        # Keep only the gaps between the visits kept above, then pad
         time_deltas = sequence.get_time_deltas()
-        # Pad time deltas
+        num_dropped = len(sequence.visits) - len(code_sequence)
+        time_deltas = time_deltas[num_dropped:]
         while len(time_deltas) < self.max_visits - 1:
             time_deltas.append(0.0)
-        time_deltas = time_deltas[:self.max_visits - 1]
         
         result = {
             'visit_codes': encoded_visits,

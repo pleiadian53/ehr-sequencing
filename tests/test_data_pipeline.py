@@ -262,6 +262,33 @@ class TestPatientSequenceBuilder:
         assert deltas[0] == 30.0  # 30 days between visit 1 and 2
         assert deltas[1] == 30.0  # 30 days between visit 2 and 3
     
+    @pytest.mark.parametrize('max_visits, expected', [
+        (1, []),                        # one visit kept, so there is no gap
+        (3, [30.0, 40.0]),              # the last three visits, with the gaps between them
+        (5, [10.0, 20.0, 30.0, 40.0]),  # every visit fits exactly
+        (6, [10.0, 20.0, 30.0, 40.0, 0.0]),  # padded
+    ])
+    def test_time_deltas_match_kept_visits(self, max_visits, expected):
+        """When old visits are dropped, the gaps kept are those between the visits kept."""
+        start = datetime(2020, 1, 1)
+        visits = [
+            Visit(
+                visit_id=f'visit_{i}',
+                patient_id='patient_1',
+                timestamp=start + timedelta(days=day),
+                codes_by_type={'diagnosis': [f'code_{i}']},
+                codes_flat=[f'code_{i}']
+            )
+            for i, day in enumerate([0, 10, 30, 60, 100])
+        ]
+        builder = PatientSequenceBuilder(max_visits=max_visits, max_codes_per_visit=1)
+        vocab = builder.build_vocabulary([visits])
+        encoded = builder.encode_sequence(builder.build_sequences([visits])[0])
+        
+        kept = [f'code_{i}' for i in range(5)][-max_visits:]
+        assert [row[0] for row in encoded['visit_codes'][:len(kept)]] == [vocab[c] for c in kept]
+        assert encoded['time_deltas'] == expected
+    
     def test_create_dataset(self, sample_visits):
         """Test creating PyTorch dataset."""
         patient_visits = {'patient_1': sample_visits}
