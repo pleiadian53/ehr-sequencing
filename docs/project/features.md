@@ -1,0 +1,50 @@
+# What works today
+
+The toolkit covers the whole way from raw tables to scored forecasts. This page lists its parts, where to find them, and what comes next. The ideas behind them are in the [methodology series](../methodology/README.md).
+
+## Building sequences
+
+| Part | What it does | Code |
+|---|---|---|
+| **Adapters** | Read a data source and turn its rows into medical events. Synthea is supported, and a base class defines what a new source has to provide | [`data/adapters/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/src/ehrsequencing/data/adapters) |
+| **Visit grouper** | Groups events into visits by encounter, by day, by time window, or by encounter with the day as fallback, and orders the codes of a visit by kind | [`visit_grouper.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/visit_grouper.py) |
+| **Sequence builder** | Builds the vocabulary, encodes and pads the visits, and returns a PyTorch dataset | [`sequence_builder.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/sequence_builder.py) |
+
+## Models
+
+| Part | What it does | Code |
+|---|---|---|
+| **LSTM** | The compact reference model, with variants for time gaps and for several competing events | [`survival_lstm.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/models/survival_lstm.py) |
+| **Flat BEHRT** | A transformer over all codes of a patient, in three sizes | [`behrt_survival.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/models/behrt_survival.py) |
+| **Hierarchical BEHRT** | Sums up each visit first and then connects the visits | [`hierarchical_survival.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/models/hierarchical_survival.py) |
+| **Forecast head** | Gives the chance of the event at each of the coming visits, shared by the three models | [`forecast.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/models/forecast.py) |
+| **Pretraining** | Fills in hidden codes, or predicts the next visit, to learn from records without labels | [`behrt.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/models/behrt.py) |
+| **LoRA** | Adapts a pretrained model by training a small correction to its weights | [`lora.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/models/lora.py) |
+| **Code embeddings from elsewhere** | Starts from published embeddings such as Med2Vec. See the [guide](../pretrained_embeddings/guide.md) | [`embeddings/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/src/ehrsequencing/embeddings) |
+
+## Synthetic patients
+
+Real health records are private and come with rules about who may see them. Two kinds of synthetic patients make it possible to develop in the open:
+
+- **[Synthea](https://github.com/synthetichealth/synthea)** simulates whole lives with realistic codes in realistic tables. It is used to build and test the data pipeline. The [setup guide](../setup/synthea_setup.md) explains how to generate a cohort.
+- **The survival generator** in [`survival_v2.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/synthetic/survival_v2.py) creates patients whose risk at every visit is known. It depends on their chronic conditions, recent acute problems, treatment and age, and the stages of kidney disease, heart failure and COPD are tracked along the way. Because the truth is known, we can tell how much of it a model has found.
+
+## Evaluation
+
+| Part | What it does | Code |
+|---|---|---|
+| **Benchmark** | Trains all models on the same patients and scores them on the same questions, over several seeds | [`benchmark_survival.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/survival_analysis/benchmark_survival.py) |
+| **Scores** | Ranking (AUC), accuracy of the chances (Brier score) and calibration, all corrected for patients who leave early | [`landmark_metrics.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/evaluation/landmark_metrics.py) |
+| **References** | A Cox model with clinical features, and the ceiling that follows from the true risk | [`landmark_baselines.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/evaluation/landmark_baselines.py) |
+
+## Running on a GPU
+
+Small runs fit on a laptop. For the large benchmark, the [`ops/`](https://github.com/pleiadian53/ehr-sequencing/blob/main/ops/README.md) package rents a cloud GPU, runs one command on it, brings the results back and shuts the machine down.
+
+## What comes next
+
+1. **A benchmark with later events**, so that a model has a longer history to read. The present one puts many events early, and [the results](../methodology/03-forecasting-and-scoring.md#where-the-models-stand) show how little three visits can reveal.
+2. **Reading values.** Today the models see that kidney function was measured, and not what it was. Laboratory values say a great deal about where a chronic disease is heading.
+3. **Disease stages.** Going from a single event to the chain of stages described under [disease progression](../applications/README.md#disease-progression).
+4. **Real hospital records**, starting with the openly documented MIMIC-IV database, which needs its own adapter.
+5. **Interventions.** Asking what a different treatment would change, with the care that [this question needs](../applications/README.md#intervention-modeling).
