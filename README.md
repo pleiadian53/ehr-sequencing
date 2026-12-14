@@ -4,13 +4,15 @@
 
 📖 **Documentation site:** <https://pleiadian53.github.io/ehr-sequencing/>
 
-Over ten years, one patient leaves 3,224 entries in a hospital's databases. Blood tests sit in one table, prescriptions in another, diagnoses and procedures in two more. Each entry is a date and a code, such as `433144002` or `33914-3`, and the codes come from three different coding systems. Read row by row, they say very little. Put back in order, they tell a story: kidney disease was first noted in 2017, it moved to its second stage four years later, and in early 2025 it reached the third.
+Health records are messy. They are kept for care and billing, one entry at a time, and nobody writes them as the story of a person's health. The same illness can appear under several codes, a test can be repeated many times or never ordered, and months can pass with no entry at all. Yet the early signs of a chronic disease are often in there, spread over years of visits, where they are hard to see in the few minutes a clinician has with each patient.
+
+Imagine a patient whose care over ten years leaves 3,224 entries in a hospital's databases. Blood tests sit in one table, prescriptions in another, diagnoses and procedures in two more. Each entry is a date and a code. `N18.30`, for example, is the ICD-10 code for stage 3 chronic kidney disease, and `33914-3` is the LOINC code for a test of kidney function. Read row by row, the entries say very little. Put back in order, they tell a story: kidney disease was first noted in 2017, it moved to its second stage four years later, and in early 2025 it reached the third.
 
 This project puts records in order and then learns to read them. The entries are grouped into visits, the visits are placed in time, and a model reads the sequence the way a clinician leafs through a chart, from the beginning up to today. Then it is asked what may come next.
 
 ![On the left, a cloud of medical codes in four colors: diagnoses, tests, procedures and medications. Threads lead from the codes into a glowing double helix. Each rung of the helix is one of 72 visits over ten years, and the helix descends as kidney function falls through three stages of kidney disease. At the last visit, marked today, it opens into a fan of possible futures.](docs/images/record-to-sequence.svg)
 
-***Figure 1.** One patient's record, sequenced. The codes, the visits with their dates, and the decline in kidney function come from a synthetic patient made with [Synthea](https://github.com/synthetichealth/synthea), so no real person's data is shown. The futures on the right are drawn.*
+***Figure 1.** One patient's record, sequenced. The codes, the visits with their dates, and the decline in kidney function come from a synthetic patient made with [Synthea](https://github.com/synthetichealth/synthea), so no real person's data is shown. Synthea records diagnoses in SNOMED CT, and the figures show the matching ICD-10 codes. The futures on the right are drawn.*
 
 The name borrows from genomics. DNA could be read once there was a way to turn a tube of fragments into an ordered text, and the models that now interpret genomes all start from that text. A health record needs the same first step. It even has its own small alphabet, the four kinds of entries that color the rungs in Figure 1: diagnoses, tests, procedures and medications.
 

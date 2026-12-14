@@ -4,7 +4,7 @@ A patient in our example has 3,224 coded entries from ten years of care. This pa
 
 ![Four steps. One: rows of codes from several tables, in no useful order. Two: the codes grouped into visits. Three: seven visits on a time line with 14 to 56 days between them. Four: each visit looks back at earlier ones, and a model forecasts the chance of an event over the next three visits.](../images/from-rows-to-forecast.svg)
 
-***Figure 1.** The example patient between October 2024 and March 2025. The rows, visits and dates are from the record. The bars in step 4 are drawn. This page covers the first three steps.*
+***Figure 1.** The example patient between October 2024 and March 2025. The rows, visits and dates are from the record, with the diagnosis shown by its ICD-10 code. The bars in step 4 are drawn. This page covers the first three steps.*
 
 ## The rows
 
@@ -12,10 +12,12 @@ Every entry says that something was recorded for a patient on a date. What it wa
 
 | Table | What it holds | Coding system | Example |
 |---|---|---|---|
-| Conditions | Diagnoses and findings | SNOMED CT | `433144002`, chronic kidney disease, stage 3 |
+| Conditions | Diagnoses and findings | ICD-10 in most hospital data, SNOMED CT in Synthea | `N18.30`, chronic kidney disease, stage 3 (`433144002` in SNOMED CT) |
 | Observations | Laboratory tests, vital signs, questionnaires | LOINC | `33914-3`, kidney function (eGFR) |
 | Procedures | What was done | SNOMED CT | `171207006`, depression screening |
 | Medications | What was prescribed | RxNorm | `197604`, digoxin 0.125 mg tablet |
+
+The example patient comes from Synthea, which writes diagnoses in SNOMED CT. The figures translate them into ICD-10-CM, the version used in the United States, because those are the codes most people know. The pipeline itself treats a code as a label and works with either system.
 
 An **adapter** reads the tables and turns every row into the same kind of object, a medical event with a patient, a time, a code, the kind of code and, for tests, a value. Everything after this point works on events, so a new data source needs a new adapter and nothing else. The one included today reads [Synthea](../setup/synthea_setup.md) files.
 

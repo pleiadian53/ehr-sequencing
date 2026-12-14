@@ -102,10 +102,11 @@ def stack(x, base, codes, w=20, scale=2.6):
 # ---------------------------------------------------------------- figure 2: four steps
 VISITS = [v for v in P["visits"] if "2024-10-18" <= v["date"] <= "2025-03-14"]
 EGFR = dict(P["egfr"])
-# Rows of the three visits shown as cards, in no useful order, as a query would return them.
+# Rows of the three visits shown as cards, in no useful order, as a query would return them. The diagnosis
+# is shown by its ICD-10 code; Synthea writes it in SNOMED CT (see prepare_example_patient.py).
 ROWS = [("medications", "2025-03-14", "197604", "medication", "Digoxin 0.125 mg"),
         ("observations", "2025-01-10", "33914-3", "lab", "eGFR 80.9"),
-        ("conditions", "2025-02-14", "433144002", "diagnosis", "Kidney disease, stage 3"),
+        ("conditions", "2025-02-14", "N18.30", "diagnosis", "Kidney disease, stage 3"),
         ("observations", "2025-03-14", "2160-0", "lab", "Creatinine 1.9"),
         ("procedures", "2025-01-10", "171207006", "procedure", "Depression screening"),
         ("observations", "2025-02-14", "33914-3", "lab", "eGFR 54.2"),
@@ -126,7 +127,7 @@ def steps():
         rect(220, y - 10, 9, 9, kind, 2)
         text(234, y, code, "ink mono", 11.5, 600, "start")
         text(312, y, meaning, "ink", 12.5, anchor="start")
-    text(246, 273, f"… and {P['rows'] - len(ROWS):,} more, in three coding systems", "ink2", 12.5)
+    text(246, 273, f"… and {P['rows'] - len(ROWS):,} more, in several coding systems", "ink2", 12.5)
 
     # 2: visits
     rect(488, 20, 452, 268, "card", 10)

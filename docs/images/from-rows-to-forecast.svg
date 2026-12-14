@@ -41,7 +41,7 @@
 <text class="ink2" x="38.0" y="147.0" font-size="12.5" font-weight="400" text-anchor="start">conditions</text>
 <text class="ink2 mono" x="140.0" y="147.0" font-size="11.5" font-weight="400" text-anchor="start">2025-02-14</text>
 <rect class="diagnosis" x="220.0" y="137.0" width="9.0" height="9.0" rx="2" />
-<text class="ink mono" x="234.0" y="147.0" font-size="11.5" font-weight="600" text-anchor="start">433144002</text>
+<text class="ink mono" x="234.0" y="147.0" font-size="11.5" font-weight="600" text-anchor="start">N18.30</text>
 <text class="ink" x="312.0" y="147.0" font-size="12.5" font-weight="400" text-anchor="start">Kidney disease, stage 3</text>
 <rect class="soft" x="34.0" y="155.0" width="424.0" height="20.0" rx="3" />
 <text class="ink2" x="38.0" y="170.0" font-size="12.5" font-weight="400" text-anchor="start">observations</text>
@@ -67,7 +67,7 @@
 <rect class="medication" x="220.0" y="229.0" width="9.0" height="9.0" rx="2" />
 <text class="ink mono" x="234.0" y="239.0" font-size="11.5" font-weight="600" text-anchor="start">310798</text>
 <text class="ink" x="312.0" y="239.0" font-size="12.5" font-weight="400" text-anchor="start">Hydrochlorothiazide</text>
-<text class="ink2" x="246.0" y="273.0" font-size="12.5" font-weight="400" text-anchor="middle">… and 3,217 more, in three coding systems</text>
+<text class="ink2" x="246.0" y="273.0" font-size="12.5" font-weight="400" text-anchor="middle">… and 3,217 more, in several coding systems</text>
 <rect class="card" x="488.0" y="20.0" width="452.0" height="268.0" rx="10" />
 <circle class="gen" cx="517.0" cy="47.0" r="11" />
 <text class="onfill" x="517.0" y="52.0" font-size="13.5" font-weight="700" text-anchor="middle">2</text>

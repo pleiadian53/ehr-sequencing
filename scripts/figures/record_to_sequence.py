@@ -7,7 +7,8 @@ right, possible futures.
 
 What is real and what is drawn: the codes, the visit dates, the mix of codes in each rung, the kidney
 function (eGFR, smoothed) and the three diagnosis dates come from one synthetic Synthea patient, see
-prepare_example_patient.py. The positions of the codes in the cloud and the futures are drawn.
+prepare_example_patient.py. Diagnoses are shown by their ICD-10 codes, translated from the SNOMED CT
+codes that Synthea writes. The positions of the codes in the cloud and the futures are drawn.
 
 Moving lights are a CSS animation, which stops for readers who prefer reduced motion.
 
@@ -101,15 +102,20 @@ def rungs() -> list[str]:
 def cloud():
     """Place codes without overlap; those that end up closer to the reader are larger and brighter."""
     by_kind = {k: [c for c in P["codes"] if c["type"] == k and len(c["code"]) <= 10] for k in KINDS}
-    ckd = {"431855005", "431856006", "433144002", "33914-3"}
+    icd10 = dict.fromkeys(c["icd10"] for c in P["codes"] if "icd10" in c)      # each once, in order of appearance
+    by_kind["diagnosis"] = [{"code": c, "type": "diagnosis"} for c in icd10]
+    ckd = {"N18.1", "N18.2", "N18.30", "33914-3"}
     picks = []
     for kind, n in (("diagnosis", 20), ("lab", 44), ("medication", 13), ("procedure", 22)):
         must = [c for c in by_kind[kind] if c["code"] in ckd]
         rest = [c for c in by_kind[kind] if c["code"] not in ckd]
         picks += must + [rest[i] for i in rng.permutation(len(rest))[: n - len(must)]]
     placed = []
-    for i in rng.permutation(len(picks)):
+    order = sorted(rng.permutation(len(picks)), key=lambda i: picks[i]["code"] not in ckd)      # the kidney codes find a place first
+    for i in order:
         c, near = picks[i], rng.random() ** 0.8
+        front = 0.75 if c["code"] in ckd else 0.4 if c["type"] == "diagnosis" else 0               # codes that readers will look for stay in front
+        near = front + (1 - front) * near
         size = 8.5 + 7.5 * near ** 1.6
         w, h = len(c["code"]) * size * 0.62 + 10, size + 7
         for _ in range(2500):

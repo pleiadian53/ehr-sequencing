@@ -1205,7 +1205,8 @@
   {
    "code": "195662009",
    "type": "diagnosis",
-   "visit": 3
+   "visit": 3,
+   "icd10": "J02.8"
   },
   {
    "code": "8310-5",
@@ -1230,17 +1231,20 @@
   {
    "code": "237602007",
    "type": "diagnosis",
-   "visit": 5
+   "visit": 5,
+   "icd10": "E88.810"
   },
   {
    "code": "422650009",
    "type": "diagnosis",
-   "visit": 6
+   "visit": 6,
+   "icd10": "Z60.4"
   },
   {
    "code": "66383009",
    "type": "diagnosis",
-   "visit": 6
+   "visit": 6,
+   "icd10": "K05.10"
   },
   {
    "code": "76504-0",
@@ -1285,12 +1289,14 @@
   {
    "code": "431855005",
    "type": "diagnosis",
-   "visit": 9
+   "visit": 9,
+   "icd10": "N18.1"
   },
   {
    "code": "127013003",
    "type": "diagnosis",
-   "visit": 9
+   "visit": 9,
+   "icd10": "E11.22"
   },
   {
    "code": "2345-7",
@@ -1425,12 +1431,14 @@
   {
    "code": "312608009",
    "type": "diagnosis",
-   "visit": 10
+   "visit": 10,
+   "icd10": "T14.8XXA"
   },
   {
    "code": "283371005",
    "type": "diagnosis",
-   "visit": 10
+   "visit": 10,
+   "icd10": "S51.819A"
   },
   {
    "code": "288086009",
@@ -1450,7 +1458,8 @@
   {
    "code": "49436004",
    "type": "diagnosis",
-   "visit": 11
+   "visit": 11,
+   "icd10": "I48.91"
   },
   {
    "code": "897685",
@@ -1485,12 +1494,14 @@
   {
    "code": "73595000",
    "type": "diagnosis",
-   "visit": 14
+   "visit": 14,
+   "icd10": "Z73.3"
   },
   {
    "code": "284551006",
    "type": "diagnosis",
-   "visit": 16
+   "visit": 16,
+   "icd10": "S91.319A"
   },
   {
    "code": "313782",
@@ -1505,12 +1516,14 @@
   {
    "code": "444814009",
    "type": "diagnosis",
-   "visit": 23
+   "visit": 23,
+   "icd10": "J01.90"
   },
   {
    "code": "36971009",
    "type": "diagnosis",
-   "visit": 30
+   "visit": 30,
+   "icd10": "J32.9"
   },
   {
    "code": "423315002",
@@ -1525,7 +1538,8 @@
   {
    "code": "18718003",
    "type": "diagnosis",
-   "visit": 34
+   "visit": 34,
+   "icd10": "K06.9"
   },
   {
    "code": "81733005",
@@ -1550,22 +1564,26 @@
   {
    "code": "431856006",
    "type": "diagnosis",
-   "visit": 40
+   "visit": 40,
+   "icd10": "N18.2"
   },
   {
    "code": "90781000119102",
    "type": "diagnosis",
-   "visit": 40
+   "visit": 40,
+   "icd10": "E11.29"
   },
   {
    "code": "433144002",
    "type": "diagnosis",
-   "visit": 59
+   "visit": 59,
+   "icd10": "N18.30"
   },
   {
    "code": "157141000119108",
    "type": "diagnosis",
-   "visit": 59
+   "visit": 59,
+   "icd10": "E11.29"
   }
  ]
 }
