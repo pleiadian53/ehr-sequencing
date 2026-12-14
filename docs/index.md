@@ -4,9 +4,9 @@
 
 [Source code on GitHub](https://github.com/pleiadian53/ehr-sequencing)
 
-Health records are messy. They are kept for care and billing, one entry at a time, and nobody writes them as the story of a person's health. The same illness can appear under several codes, a test can be repeated many times or never ordered, and months can pass with no entry at all. Yet the early signs of a chronic disease are often in there, spread over years of visits, where they are hard to see in the few minutes a clinician has with each patient.
+Health records are messy. They are kept for care and billing, one entry at a time, so the patient journey, from the first symptoms through diagnosis to treatment, is scattered across tables and never laid out in one place. The same illness can appear under several codes, a test can be repeated many times or never ordered, and months can pass with no entry at all. Yet the early signs of a chronic disease are often in there, spread over years of visits, where they are hard to see in the few minutes a clinician has with each patient.
 
-Imagine a patient whose care over ten years leaves 3,224 entries in a hospital's databases. Blood tests sit in one table, prescriptions in another, diagnoses and procedures in two more. Each entry is a date and a code. `N18.30`, for example, is the ICD-10 code for stage 3 chronic kidney disease, and `33914-3` is the LOINC code for a test of kidney function. Read row by row, the entries say very little. Put back in order, they tell a story: kidney disease was first noted in 2017, it moved to its second stage four years later, and in early 2025 it reached the third.
+Imagine a patient whose care over ten years leaves 3,224 entries in a hospital's databases. Blood tests sit in one table, prescriptions in another, diagnoses and procedures in two more. Each entry is a date and a code. `N18.30`, for example, is the ICD-10 code for stage 3 chronic kidney disease, and `33914-3` is the LOINC code for a test of kidney function. Read row by row, the entries say very little. Put back in order, they show the journey: kidney disease was first noted in 2017, it moved to its second stage four years later, and in early 2025 it reached the third.
 
 This project puts records in order and then learns to read them. The entries are grouped into visits, the visits are placed in time, and a model reads the sequence the way a clinician leafs through a chart, from the beginning up to today. Then it is asked what may come next.
 
@@ -94,9 +94,9 @@ adapter = SyntheaAdapter("data/synthea/")
 patients = adapter.load_patients(limit=100)
 events = adapter.load_events(patient_ids=[p.patient_id for p in patients])
 
-# Events into visits, one list of visits per patient
+# Events into visits, for each patient
 grouper = VisitGrouper(strategy="hybrid")
-visits = list(grouper.group_by_patient(events).values())
+visits = grouper.group_by_patient(events)
 
 # Visits into sequences a model can read
 builder = PatientSequenceBuilder(max_visits=50, max_codes_per_visit=100)

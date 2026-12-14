@@ -52,7 +52,7 @@ adapter = SyntheaAdapter("data/synthea/")
 patients = adapter.load_patients(limit=100)
 events = adapter.load_events(patient_ids=[p.patient_id for p in patients])
 
-visits = list(VisitGrouper(strategy="hybrid").group_by_patient(events).values())
+visits = VisitGrouper(strategy="hybrid").group_by_patient(events)
 
 builder = PatientSequenceBuilder(max_visits=50, max_codes_per_visit=100)
 vocab = builder.build_vocabulary(visits, min_frequency=5)
