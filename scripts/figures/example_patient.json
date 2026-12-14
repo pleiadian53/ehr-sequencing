@@ -1,0 +1,1571 @@
+{
+ "source": "Synthea (synthetic patient)",
+ "birth_year": 1949,
+ "rows": 3224,
+ "rows_by_type": {
+  "diagnosis": 79,
+  "lab": 2576,
+  "medication": 235,
+  "procedure": 334
+ },
+ "distinct_codes": 158,
+ "visits": [
+  {
+   "date": "2016-05-06",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 54,
+    "medication": 2,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2016-05-13",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2016-05-20",
+   "codes": {
+    "procedure": 8,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2017-03-22",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 1
+   }
+  },
+  {
+   "date": "2017-03-31",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 41,
+    "medication": 2,
+    "procedure": 4
+   }
+  },
+  {
+   "date": "2017-04-07",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 1,
+    "medication": 2
+   }
+  },
+  {
+   "date": "2017-05-12",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 50,
+    "medication": 2,
+    "procedure": 11
+   }
+  },
+  {
+   "date": "2017-05-13",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2017-05-26",
+   "codes": {
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2017-08-25",
+   "codes": {
+    "diagnosis": 4,
+    "lab": 70,
+    "medication": 3,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2018-05-03",
+   "codes": {
+    "diagnosis": 2,
+    "procedure": 2,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2018-05-18",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2018-05-25",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2019-02-28",
+   "codes": {
+    "procedure": 1
+   }
+  },
+  {
+   "date": "2019-05-24",
+   "codes": {
+    "diagnosis": 2,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2019-05-25",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2020-02-05",
+   "codes": {
+    "diagnosis": 2,
+    "procedure": 1,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2020-05-08",
+   "codes": {
+    "diagnosis": 2,
+    "lab": 67,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2020-05-22",
+   "codes": {
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2020-05-24",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2020-06-05",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 72,
+    "medication": 6,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2020-06-19",
+   "codes": {
+    "procedure": 7,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2020-08-07",
+   "codes": {
+    "diagnosis": 2,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 5
+   }
+  },
+  {
+   "date": "2020-08-14",
+   "codes": {
+    "diagnosis": 1
+   }
+  },
+  {
+   "date": "2020-09-04",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 70,
+    "medication": 6,
+    "procedure": 8
+   }
+  },
+  {
+   "date": "2020-09-18",
+   "codes": {
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2020-12-18",
+   "codes": {
+    "diagnosis": 2,
+    "lab": 70,
+    "medication": 6,
+    "procedure": 9
+   }
+  },
+  {
+   "date": "2020-12-25",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 27,
+    "medication": 6,
+    "procedure": 1
+   }
+  },
+  {
+   "date": "2021-01-01",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2021-01-08",
+   "codes": {
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2021-01-15",
+   "codes": {
+    "diagnosis": 1
+   }
+  },
+  {
+   "date": "2021-02-05",
+   "codes": {
+    "diagnosis": 4,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2021-02-12",
+   "codes": {
+    "lab": 27,
+    "medication": 6,
+    "procedure": 1
+   }
+  },
+  {
+   "date": "2021-02-19",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 68,
+    "medication": 6,
+    "procedure": 4
+   }
+  },
+  {
+   "date": "2021-02-26",
+   "codes": {
+    "diagnosis": 1,
+    "procedure": 11,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2021-05-24",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2021-06-11",
+   "codes": {
+    "diagnosis": 2,
+    "lab": 80,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2021-07-15",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 1
+   }
+  },
+  {
+   "date": "2021-07-23",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2021-07-30",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 27,
+    "medication": 6
+   }
+  },
+  {
+   "date": "2021-10-29",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 71,
+    "medication": 6,
+    "procedure": 9
+   }
+  },
+  {
+   "date": "2021-11-12",
+   "codes": {
+    "diagnosis": 1,
+    "procedure": 11,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2022-05-24",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2022-06-17",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 70,
+    "medication": 6,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2022-08-26",
+   "codes": {
+    "diagnosis": 2,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 5
+   }
+  },
+  {
+   "date": "2022-11-25",
+   "codes": {
+    "diagnosis": 2,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 5
+   }
+  },
+  {
+   "date": "2023-02-24",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 70,
+    "medication": 6,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2023-03-10",
+   "codes": {
+    "diagnosis": 1,
+    "procedure": 12,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2023-05-24",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2023-06-23",
+   "codes": {
+    "lab": 72,
+    "medication": 6,
+    "procedure": 4
+   }
+  },
+  {
+   "date": "2024-02-28",
+   "codes": {
+    "procedure": 1
+   }
+  },
+  {
+   "date": "2024-05-23",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2024-06-28",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 68,
+    "medication": 6,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2024-07-12",
+   "codes": {
+    "procedure": 8,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2024-10-18",
+   "codes": {
+    "lab": 68,
+    "medication": 6,
+    "procedure": 5
+   }
+  },
+  {
+   "date": "2024-11-01",
+   "codes": {
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2024-11-15",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 72,
+    "medication": 6,
+    "procedure": 9
+   }
+  },
+  {
+   "date": "2025-01-10",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 70,
+    "medication": 6,
+    "procedure": 8
+   }
+  },
+  {
+   "date": "2025-01-24",
+   "codes": {
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2025-02-14",
+   "codes": {
+    "diagnosis": 3,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 5
+   }
+  },
+  {
+   "date": "2025-03-14",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 70,
+    "medication": 6,
+    "procedure": 7
+   }
+  },
+  {
+   "date": "2025-05-23",
+   "codes": {
+    "lab": 20,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2025-06-13",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2025-07-04",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 65,
+    "medication": 6,
+    "procedure": 2
+   }
+  },
+  {
+   "date": "2025-07-11",
+   "codes": {
+    "lab": 27,
+    "medication": 6
+   }
+  },
+  {
+   "date": "2025-07-18",
+   "codes": {
+    "diagnosis": 1,
+    "procedure": 11,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2025-09-12",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 71,
+    "medication": 6,
+    "procedure": 8
+   }
+  },
+  {
+   "date": "2025-11-07",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 69,
+    "medication": 6,
+    "procedure": 6
+   }
+  },
+  {
+   "date": "2025-11-21",
+   "codes": {
+    "procedure": 7,
+    "medication": 1
+   }
+  },
+  {
+   "date": "2026-01-01",
+   "codes": {
+    "diagnosis": 1
+   }
+  },
+  {
+   "date": "2026-01-09",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 70,
+    "medication": 6,
+    "procedure": 8
+   }
+  },
+  {
+   "date": "2026-01-16",
+   "codes": {
+    "diagnosis": 1,
+    "lab": 27,
+    "medication": 6
+   }
+  }
+ ],
+ "egfr": [
+  [
+   "2016-05-13",
+   71.0
+  ],
+  [
+   "2017-05-13",
+   67.8
+  ],
+  [
+   "2017-08-25",
+   144.6
+  ],
+  [
+   "2018-05-18",
+   115.7
+  ],
+  [
+   "2018-05-25",
+   84.3
+  ],
+  [
+   "2019-05-24",
+   117.3
+  ],
+  [
+   "2019-05-25",
+   74.7
+  ],
+  [
+   "2020-05-08",
+   148.7
+  ],
+  [
+   "2020-05-24",
+   85.2
+  ],
+  [
+   "2020-06-05",
+   141.2
+  ],
+  [
+   "2020-08-07",
+   90.4
+  ],
+  [
+   "2020-09-04",
+   90.3
+  ],
+  [
+   "2020-12-18",
+   103.1
+  ],
+  [
+   "2020-12-25",
+   114.5
+  ],
+  [
+   "2021-01-01",
+   101.2
+  ],
+  [
+   "2021-02-05",
+   105.2
+  ],
+  [
+   "2021-02-12",
+   120.6
+  ],
+  [
+   "2021-02-19",
+   149.7
+  ],
+  [
+   "2021-05-24",
+   74.4
+  ],
+  [
+   "2021-06-11",
+   110.6
+  ],
+  [
+   "2021-07-23",
+   118.4
+  ],
+  [
+   "2021-07-30",
+   136.4
+  ],
+  [
+   "2021-10-29",
+   70.2
+  ],
+  [
+   "2022-05-24",
+   83.7
+  ],
+  [
+   "2022-06-17",
+   85.0
+  ],
+  [
+   "2022-08-26",
+   88.7
+  ],
+  [
+   "2022-11-25",
+   64.1
+  ],
+  [
+   "2023-02-24",
+   81.9
+  ],
+  [
+   "2023-05-24",
+   66.3
+  ],
+  [
+   "2023-06-23",
+   62.9
+  ],
+  [
+   "2024-05-23",
+   79.5
+  ],
+  [
+   "2024-06-28",
+   72.6
+  ],
+  [
+   "2024-10-18",
+   87.4
+  ],
+  [
+   "2024-11-15",
+   85.7
+  ],
+  [
+   "2025-01-10",
+   80.9
+  ],
+  [
+   "2025-02-14",
+   54.2
+  ],
+  [
+   "2025-03-14",
+   37.0
+  ],
+  [
+   "2025-05-23",
+   80.2
+  ],
+  [
+   "2025-06-13",
+   42.0
+  ],
+  [
+   "2025-07-04",
+   57.6
+  ],
+  [
+   "2025-07-11",
+   54.4
+  ],
+  [
+   "2025-09-12",
+   37.6
+  ],
+  [
+   "2025-11-07",
+   50.3
+  ],
+  [
+   "2026-01-09",
+   56.8
+  ],
+  [
+   "2026-01-16",
+   41.2
+  ]
+ ],
+ "ckd": [
+  [
+   "2017-08-25",
+   1
+  ],
+  [
+   "2021-10-29",
+   2
+  ],
+  [
+   "2025-02-14",
+   3
+  ]
+ ],
+ "codes": [
+  {
+   "code": "160904001",
+   "type": "diagnosis",
+   "visit": 0
+  },
+  {
+   "code": "4548-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "8302-2",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "72514-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "29463-7",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "39156-5",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "8462-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "8480-6",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "8867-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "9279-1",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "2339-0",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "6299-2",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "38483-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "49765-1",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "2947-0",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "6298-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "2069-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "20565-8",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "6690-2",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "789-8",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "718-7",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "4544-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "787-2",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "785-6",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "786-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "788-0",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "777-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "32207-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "32623-1",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "72166-2",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "76501-6",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93026-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93027-1",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93028-9",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93038-8",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93029-7",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93030-5",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93031-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "63586-2",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "76437-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "67875-5",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "82589-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "56799-0",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93033-9",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "71802-3",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "63512-8",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "54899-0",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93034-7",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "93035-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "32624-9",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "56051-6",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "59460-6",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "59461-4",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "55758-7",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "75626-2",
+   "type": "lab",
+   "visit": 0
+  },
+  {
+   "code": "310798",
+   "type": "medication",
+   "visit": 0
+  },
+  {
+   "code": "206905",
+   "type": "medication",
+   "visit": 0
+  },
+  {
+   "code": "710824005",
+   "type": "procedure",
+   "visit": 0
+  },
+  {
+   "code": "762993000",
+   "type": "procedure",
+   "visit": 0
+  },
+  {
+   "code": "171207006",
+   "type": "procedure",
+   "visit": 0
+  },
+  {
+   "code": "428211000124100",
+   "type": "procedure",
+   "visit": 0
+  },
+  {
+   "code": "763302001",
+   "type": "procedure",
+   "visit": 0
+  },
+  {
+   "code": "103697008",
+   "type": "procedure",
+   "visit": 0
+  },
+  {
+   "code": "33914-3",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "2885-2",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "1751-7",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "10834-0",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "1975-2",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "6768-6",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "1742-6",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "1920-8",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "2093-3",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "2571-8",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "18262-6",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "2085-9",
+   "type": "lab",
+   "visit": 1
+  },
+  {
+   "code": "314231",
+   "type": "medication",
+   "visit": 1
+  },
+  {
+   "code": "34043003",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "225362009",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "1260009003",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "1260010008",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "241046008",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "274788003",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "68071007",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "243085009",
+   "type": "procedure",
+   "visit": 2
+  },
+  {
+   "code": "1535362",
+   "type": "medication",
+   "visit": 2
+  },
+  {
+   "code": "195662009",
+   "type": "diagnosis",
+   "visit": 3
+  },
+  {
+   "code": "8310-5",
+   "type": "lab",
+   "visit": 3
+  },
+  {
+   "code": "160903007",
+   "type": "diagnosis",
+   "visit": 4
+  },
+  {
+   "code": "70274-6",
+   "type": "lab",
+   "visit": 4
+  },
+  {
+   "code": "710841007",
+   "type": "procedure",
+   "visit": 4
+  },
+  {
+   "code": "237602007",
+   "type": "diagnosis",
+   "visit": 5
+  },
+  {
+   "code": "422650009",
+   "type": "diagnosis",
+   "visit": 6
+  },
+  {
+   "code": "66383009",
+   "type": "diagnosis",
+   "visit": 6
+  },
+  {
+   "code": "76504-0",
+   "type": "lab",
+   "visit": 6
+  },
+  {
+   "code": "44261-6",
+   "type": "lab",
+   "visit": 6
+  },
+  {
+   "code": "82667-7",
+   "type": "lab",
+   "visit": 6
+  },
+  {
+   "code": "430193006",
+   "type": "procedure",
+   "visit": 6
+  },
+  {
+   "code": "866148006",
+   "type": "procedure",
+   "visit": 6
+  },
+  {
+   "code": "715252007",
+   "type": "procedure",
+   "visit": 6
+  },
+  {
+   "code": "713106006",
+   "type": "procedure",
+   "visit": 6
+  },
+  {
+   "code": "314529007",
+   "type": "diagnosis",
+   "visit": 9
+  },
+  {
+   "code": "431855005",
+   "type": "diagnosis",
+   "visit": 9
+  },
+  {
+   "code": "127013003",
+   "type": "diagnosis",
+   "visit": 9
+  },
+  {
+   "code": "2345-7",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "3094-0",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "2160-0",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "17861-6",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "2951-2",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "2823-3",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "2075-0",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "2028-9",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5767-9",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "34533-0",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "32167-9",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5778-6",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5792-7",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "25428-4",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "20505-4",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5770-3",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5797-6",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "2514-8",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5811-5",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5803-2",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5804-0",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "20454-5",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5802-4",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5794-3",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "5799-2",
+   "type": "lab",
+   "visit": 9
+  },
+  {
+   "code": "106892",
+   "type": "medication",
+   "visit": 9
+  },
+  {
+   "code": "312608009",
+   "type": "diagnosis",
+   "visit": 10
+  },
+  {
+   "code": "283371005",
+   "type": "diagnosis",
+   "visit": 10
+  },
+  {
+   "code": "288086009",
+   "type": "procedure",
+   "visit": 10
+  },
+  {
+   "code": "384700001",
+   "type": "procedure",
+   "visit": 10
+  },
+  {
+   "code": "310965",
+   "type": "medication",
+   "visit": 10
+  },
+  {
+   "code": "49436004",
+   "type": "diagnosis",
+   "visit": 11
+  },
+  {
+   "code": "897685",
+   "type": "medication",
+   "visit": 11
+  },
+  {
+   "code": "855332",
+   "type": "medication",
+   "visit": 11
+  },
+  {
+   "code": "197604",
+   "type": "medication",
+   "visit": 11
+  },
+  {
+   "code": "180325003",
+   "type": "procedure",
+   "visit": 11
+  },
+  {
+   "code": "73761001",
+   "type": "procedure",
+   "visit": 13
+  },
+  {
+   "code": "741062008",
+   "type": "diagnosis",
+   "visit": 14
+  },
+  {
+   "code": "73595000",
+   "type": "diagnosis",
+   "visit": 14
+  },
+  {
+   "code": "284551006",
+   "type": "diagnosis",
+   "visit": 16
+  },
+  {
+   "code": "313782",
+   "type": "medication",
+   "visit": 16
+  },
+  {
+   "code": "424393004",
+   "type": "diagnosis",
+   "visit": 22
+  },
+  {
+   "code": "444814009",
+   "type": "diagnosis",
+   "visit": 23
+  },
+  {
+   "code": "36971009",
+   "type": "diagnosis",
+   "visit": 30
+  },
+  {
+   "code": "423315002",
+   "type": "diagnosis",
+   "visit": 31
+  },
+  {
+   "code": "706893006",
+   "type": "diagnosis",
+   "visit": 33
+  },
+  {
+   "code": "18718003",
+   "type": "diagnosis",
+   "visit": 34
+  },
+  {
+   "code": "81733005",
+   "type": "procedure",
+   "visit": 34
+  },
+  {
+   "code": "3802001",
+   "type": "procedure",
+   "visit": 34
+  },
+  {
+   "code": "64544008",
+   "type": "procedure",
+   "visit": 34
+  },
+  {
+   "code": "456191000124101",
+   "type": "procedure",
+   "visit": 34
+  },
+  {
+   "code": "431856006",
+   "type": "diagnosis",
+   "visit": 40
+  },
+  {
+   "code": "90781000119102",
+   "type": "diagnosis",
+   "visit": 40
+  },
+  {
+   "code": "433144002",
+   "type": "diagnosis",
+   "visit": 59
+  },
+  {
+   "code": "157141000119108",
+   "type": "diagnosis",
+   "visit": 59
+  }
+ ]
+}

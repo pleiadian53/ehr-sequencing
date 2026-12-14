@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Four panels. Disease progression: stages so far and expected next for kidney disease, COPD and cancer. Survival analysis: two curves of the share of patients still free of an event over five years. Prognostic forecast: one patient's kidney function with a widening range for the next three years. Intervention modeling: the same patient with two futures, treatment unchanged and a new medication started today."><style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .surface { fill: #ffffff; } .card { fill: #fcfcfb; stroke: #dcdbd6; } .ink { fill: #1f1f1d; } .ink2 { fill: #5a5955; }
+  .grid { stroke: #e6e5e0; } .line { stroke: #8f8e88; } .linef { fill: #8f8e88; } .soft { fill: #f1f0ec; } .curve { stroke: #3b3a37; } .dot { fill: #8f8e88; }
+  .diagnosis { fill: #ec4647; } .lab { fill: #257de0; } .medication { fill: #f2a600; } .procedure { fill: #00b894; }
+  .gen { fill: #6366f1; } .gens { stroke: #6366f1; } .gent { fill: #4338ca; } .genbg { fill: #eef2ff; stroke: #6366f1; }
+  .alt { fill: #00b894; } .alts { stroke: #00a383; } .altt { fill: #00735c; }
+  .onfill { fill: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #121211; } .card { fill: #1a1a19; stroke: #3b3a37; } .ink { fill: #f2f1ed; } .ink2 { fill: #b5b4ae; }
+    .grid { stroke: #30302e; } .line { stroke: #85847e; } .linef { fill: #85847e; } .soft { fill: #262624; } .curve { stroke: #dddcd6; } .dot { fill: #85847e; }
+    .diagnosis { fill: #e5484d; } .lab { fill: #338ced; } .medication { fill: #d28e05; } .procedure { fill: #00a888; }
+    .gen { fill: #818cf8; } .gens { stroke: #818cf8; } .gent { fill: #a5b0ff; } .genbg { fill: #262a4d; stroke: #818cf8; }
+    .alt { fill: #00a888; } .alts { stroke: #1cc7a5; } .altt { fill: #4fdcc0; }
+    .onfill { fill: #14142a; }
+  }
+</style>
+<rect class="surface" width="960" height="640" rx="12"/>
+<rect class="card" x="20.0" y="20.0" width="452.0" height="292.0" rx="10" />
+<text class="ink" x="40.0" y="52.0" font-size="18" font-weight="650" text-anchor="start">Disease progression</text>
+<text class="ink2" x="40.0" y="75.0" font-size="14.5" font-weight="400" text-anchor="start">How far has it come, and which stage is next?</text>
+<text class="ink" x="40.0" y="142.0" font-size="14" font-weight="550" text-anchor="start">Kidney disease</text>
+<rect class="gen" x="171.0" y="122.0" width="60.0" height="30.0" rx="4" opacity="0.28"/>
+<text class="ink" x="201.0" y="142.0" font-size="13.5" font-weight="650" text-anchor="middle">1</text>
+<rect class="gen" x="233.0" y="122.0" width="52.0" height="30.0" rx="4" opacity="0.52"/>
+<text class="ink" x="259.0" y="142.0" font-size="13.5" font-weight="650" text-anchor="middle">2</text>
+<rect class="gen" x="287.0" y="122.0" width="44.0" height="30.0" rx="4" opacity="0.76"/>
+<text class="ink" x="309.0" y="142.0" font-size="13.5" font-weight="650" text-anchor="middle">3</text>
+<rect class="genbg" x="334.0" y="123.0" width="57.0" height="28.0" rx="4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="gent" x="362.0" y="142.0" font-size="13.5" font-weight="650" text-anchor="middle">4</text>
+<rect class="genbg" x="394.0" y="123.0" width="43.0" height="28.0" rx="4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="gent" x="415.0" y="142.0" font-size="13.5" font-weight="650" text-anchor="middle">5</text>
+<text class="ink" x="40.0" y="194.0" font-size="14" font-weight="550" text-anchor="start">COPD</text>
+<rect class="gen" x="171.0" y="174.0" width="90.0" height="30.0" rx="4" opacity="0.28"/>
+<text class="ink" x="216.0" y="194.0" font-size="13.5" font-weight="650" text-anchor="middle">1</text>
+<rect class="gen" x="263.0" y="174.0" width="68.0" height="30.0" rx="4" opacity="0.52"/>
+<text class="ink" x="297.0" y="194.0" font-size="13.5" font-weight="650" text-anchor="middle">2</text>
+<rect class="genbg" x="334.0" y="175.0" width="71.0" height="28.0" rx="4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="gent" x="369.0" y="194.0" font-size="13.5" font-weight="650" text-anchor="middle">3</text>
+<text class="ink" x="40.0" y="246.0" font-size="14" font-weight="550" text-anchor="start">Cancer</text>
+<rect class="gen" x="171.0" y="226.0" width="50.0" height="30.0" rx="4" opacity="0.28"/>
+<text class="ink" x="196.0" y="246.0" font-size="13.5" font-weight="650" text-anchor="middle">I</text>
+<rect class="gen" x="223.0" y="226.0" width="108.0" height="30.0" rx="4" opacity="0.52"/>
+<text class="ink" x="277.0" y="246.0" font-size="13.5" font-weight="650" text-anchor="middle">II</text>
+<rect class="genbg" x="334.0" y="227.0" width="43.0" height="28.0" rx="4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="gent" x="355.0" y="246.0" font-size="13.5" font-weight="650" text-anchor="middle">III</text>
+<rect class="genbg" x="380.0" y="227.0" width="57.0" height="28.0" rx="4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="gent" x="408.0" y="246.0" font-size="13.5" font-weight="650" text-anchor="middle">IV</text>
+<line class="line" x1="332.0" y1="112.0" x2="332.0" y2="272.0" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text class="ink2" x="332.0" y="106.0" font-size="12" font-weight="600" text-anchor="middle">today</text>
+<text class="ink2" x="320.0" y="292.0" font-size="13" font-weight="400" text-anchor="end">stages so far</text>
+<text class="gent" x="344.0" y="292.0" font-size="13" font-weight="600" text-anchor="start">expected next</text>
+<rect class="card" x="488.0" y="20.0" width="452.0" height="292.0" rx="10" />
+<text class="ink" x="508.0" y="52.0" font-size="18" font-weight="650" text-anchor="start">Survival analysis</text>
+<text class="ink2" x="508.0" y="75.0" font-size="14.5" font-weight="400" text-anchor="start">How long until it happens, and for whom is it sooner?</text>
+<line class="grid" x1="546.0" y1="264.0" x2="912.0" y2="264.0" stroke-width="1.2" />
+<text class="ink2" x="538.0" y="268.0" font-size="12" font-weight="400" text-anchor="end">0%</text>
+<line class="grid" x1="546.0" y1="184.0" x2="912.0" y2="184.0" stroke-width="1.2" />
+<text class="ink2" x="538.0" y="188.0" font-size="12" font-weight="400" text-anchor="end">50%</text>
+<line class="grid" x1="546.0" y1="104.0" x2="912.0" y2="104.0" stroke-width="1.2" />
+<text class="ink2" x="538.0" y="108.0" font-size="12" font-weight="400" text-anchor="end">100%</text>
+<polyline class="gens" points="546.0,104.0 605.5,104.0 605.5,107.5 623.9,107.5 623.9,111.0 632.2,111.0 632.2,114.4 635.1,114.4 635.1,117.9 656.9,117.9 656.9,121.4 657.3,121.4 657.3,124.9 678.9,124.9 678.9,128.7 684.5,128.7 684.5,132.7 728.8,132.7 728.8,136.9 748.7,136.9 748.7,141.2 761.9,141.2 761.9,145.9 848.2,145.9 848.2,152.1 848.3,152.1 848.3,158.3 852.0,158.3 852.0,164.6 862.4,164.6 862.4,170.8 912.0,170.8" fill="none" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<line class="gens" x1="667.7" y1="119.9" x2="667.7" y2="129.9" stroke-width="1.6" />
+<line class="gens" x1="672.3" y1="119.9" x2="672.3" y2="129.9" stroke-width="1.6" />
+<line class="gens" x1="681.0" y1="123.7" x2="681.0" y2="133.7" stroke-width="1.6" />
+<line class="gens" x1="693.9" y1="127.7" x2="693.9" y2="137.7" stroke-width="1.6" />
+<line class="gens" x1="758.6" y1="136.2" x2="758.6" y2="146.2" stroke-width="1.6" />
+<line class="gens" x1="798.1" y1="140.9" x2="798.1" y2="150.9" stroke-width="1.6" />
+<line class="gens" x1="831.7" y1="140.9" x2="831.7" y2="150.9" stroke-width="1.6" />
+<line class="gens" x1="843.4" y1="140.9" x2="843.4" y2="150.9" stroke-width="1.6" />
+<line class="gens" x1="890.9" y1="165.8" x2="890.9" y2="175.8" stroke-width="1.6" />
+<line class="gens" x1="904.2" y1="165.8" x2="904.2" y2="175.8" stroke-width="1.6" />
+<text class="gent" x="761.3" y="124.9" font-size="14" font-weight="600" text-anchor="start">lower risk</text>
+<polyline class="curve" points="546.0,104.0 551.0,104.0 551.0,107.5 568.8,107.5 568.8,111.0 570.5,111.0 570.5,114.4 573.5,114.4 573.5,117.9 577.9,117.9 577.9,121.4 589.6,121.4 589.6,124.9 602.9,124.9 602.9,128.3 605.5,128.3 605.5,131.8 610.3,131.8 610.3,135.3 620.3,135.3 620.3,138.8 623.5,138.8 623.5,142.3 626.8,142.3 626.8,145.7 661.4,145.7 661.4,149.6 665.2,149.6 665.2,153.4 668.9,153.4 668.9,157.2 673.7,157.2 673.7,161.0 675.0,161.0 675.0,164.8 678.0,164.8 678.0,168.6 684.0,168.6 684.0,172.6 684.4,172.6 684.4,176.6 691.6,176.6 691.6,180.5 693.4,180.5 693.4,184.5 697.7,184.5 697.7,188.5 718.5,188.5 718.5,192.7 726.1,192.7 726.1,197.1 727.1,197.1 727.1,201.6 736.0,201.6 736.0,206.1 736.1,206.1 736.1,210.5 740.6,210.5 740.6,215.0 749.6,215.0 749.6,219.4 757.5,219.4 757.5,223.9 766.7,223.9 766.7,228.3 784.9,228.3 784.9,232.8 786.6,232.8 786.6,237.3 839.6,237.3 839.6,242.6 881.8,242.6 881.8,249.7 912.0,249.7" fill="none" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<line class="curve" x1="644.3" y1="140.7" x2="644.3" y2="150.7" stroke-width="1.6" />
+<line class="curve" x1="653.8" y1="140.7" x2="653.8" y2="150.7" stroke-width="1.6" />
+<line class="curve" x1="704.7" y1="183.5" x2="704.7" y2="193.5" stroke-width="1.6" />
+<line class="curve" x1="793.2" y1="232.3" x2="793.2" y2="242.3" stroke-width="1.6" />
+<text class="ink" x="743.0" y="189.6" font-size="14" font-weight="600" text-anchor="start">higher risk</text>
+<text class="ink2" x="546.0" y="283.0" font-size="12" font-weight="400" text-anchor="middle">now</text>
+<text class="ink2" x="619.2" y="283.0" font-size="12" font-weight="400" text-anchor="middle">1</text>
+<text class="ink2" x="692.4" y="283.0" font-size="12" font-weight="400" text-anchor="middle">2</text>
+<text class="ink2" x="765.6" y="283.0" font-size="12" font-weight="400" text-anchor="middle">3</text>
+<text class="ink2" x="838.8" y="283.0" font-size="12" font-weight="400" text-anchor="middle">4</text>
+<text class="ink2" x="912.0" y="283.0" font-size="12" font-weight="400" text-anchor="middle">5</text>
+<text class="ink2" x="729.0" y="301.0" font-size="12.5" font-weight="400" text-anchor="middle">years · share still free of the event · ticks: left the study early</text>
+<rect class="card" x="20.0" y="328.0" width="452.0" height="292.0" rx="10" />
+<text class="ink" x="40.0" y="360.0" font-size="18" font-weight="650" text-anchor="start">Prognostic forecast</text>
+<text class="ink2" x="40.0" y="383.0" font-size="14.5" font-weight="400" text-anchor="start">Where is this patient likely to be in three years?</text>
+<line class="grid" x1="78.0" y1="566.0" x2="444.0" y2="566.0" stroke-width="1.2" />
+<text class="ink2" x="70.0" y="570.0" font-size="12" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="78.0" y1="515.0" x2="444.0" y2="515.0" stroke-width="1.2" />
+<text class="ink2" x="70.0" y="519.0" font-size="12" font-weight="400" text-anchor="end">50</text>
+<line class="grid" x1="78.0" y1="464.0" x2="444.0" y2="464.0" stroke-width="1.2" />
+<text class="ink2" x="70.0" y="468.0" font-size="12" font-weight="400" text-anchor="end">100</text>
+<line class="grid" x1="78.0" y1="413.0" x2="444.0" y2="413.0" stroke-width="1.2" />
+<text class="ink2" x="70.0" y="417.0" font-size="12" font-weight="400" text-anchor="end">150</text>
+<path class="gen" d="M292.0,507.7 L297.2,507.6 L302.5,508.0 L307.7,508.6 L313.0,509.1 L318.2,509.7 L323.4,510.2 L328.7,510.7 L333.9,511.1 L339.2,511.6 L344.4,512.0 L349.7,512.3 L354.9,512.6 L360.1,512.9 L365.4,513.1 L370.6,513.4 L375.9,513.5 L381.1,513.7 L386.3,513.7 L391.6,513.8 L396.8,513.8 L402.1,513.8 L407.3,513.8 L412.6,513.8 L417.8,513.7 L423.0,513.6 L428.3,513.4 L433.5,513.3 L438.8,513.1 L444.0,512.8 L444.0,562.8 L438.8,561.7 L433.5,560.5 L428.3,559.2 L423.0,557.9 L417.8,556.6 L412.6,555.3 L407.3,553.9 L402.1,552.5 L396.8,551.0 L391.6,549.4 L386.3,547.9 L381.1,546.3 L375.9,544.6 L370.6,542.8 L365.4,541.1 L360.1,539.2 L354.9,537.3 L349.7,535.3 L344.4,533.3 L339.2,531.2 L333.9,529.0 L328.7,526.7 L323.4,524.4 L318.2,521.9 L313.0,519.4 L307.7,516.7 L302.5,513.9 L297.2,511.0 L292.0,507.7Z" opacity="0.16"/>
+<path class="gen" d="M292.0,507.7 L297.2,508.6 L302.5,509.9 L307.7,511.1 L313.0,512.3 L318.2,513.5 L323.4,514.6 L328.7,515.7 L333.9,516.7 L339.2,517.7 L344.4,518.6 L349.7,519.5 L354.9,520.3 L360.1,521.1 L365.4,521.9 L370.6,522.6 L375.9,523.2 L381.1,523.8 L386.3,524.4 L391.6,524.9 L396.8,525.4 L402.1,525.9 L407.3,526.3 L412.6,526.7 L417.8,527.1 L423.0,527.4 L428.3,527.7 L433.5,528.0 L438.8,528.2 L444.0,528.5 L444.0,555.9 L438.8,555.0 L433.5,554.0 L428.3,552.9 L423.0,551.8 L417.8,550.7 L412.6,549.6 L407.3,548.4 L402.1,547.1 L396.8,545.9 L391.6,544.5 L386.3,543.2 L381.1,541.8 L375.9,540.3 L370.6,538.8 L365.4,537.2 L360.1,535.6 L354.9,533.9 L349.7,532.2 L344.4,530.4 L339.2,528.5 L333.9,526.5 L328.7,524.5 L323.4,522.4 L318.2,520.2 L313.0,517.9 L307.7,515.6 L302.5,513.1 L297.2,510.5 L292.0,507.7Z" opacity="0.22"/>
+<polyline class="gens" points="292.0,507.7 297.2,509.9 302.5,512.1 307.7,514.2 313.0,516.2 318.2,518.2 323.4,520.0 328.7,521.8 333.9,523.5 339.2,525.2 344.4,526.8 349.7,528.3 354.9,529.8 360.1,531.2 365.4,532.5 370.6,533.8 375.9,535.1 381.1,536.3 386.3,537.4 391.6,538.5 396.8,539.6 402.1,540.6 407.3,541.6 412.6,542.6 417.8,543.5 423.0,544.4 428.3,545.2 433.5,546.0 438.8,546.8 444.0,547.5" fill="none" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<text class="gent" x="442.0" y="502.8" font-size="13" font-weight="600" text-anchor="end">likely range</text>
+<circle class="dot" cx="90.4" cy="414.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="92.0" cy="479.1" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="93.1" cy="422.0" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="99.2" cy="473.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="102.0" cy="473.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="112.1" cy="460.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="112.8" cy="449.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="113.4" cy="462.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="116.8" cy="458.7" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="117.5" cy="443.0" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="118.2" cy="413.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="127.3" cy="490.1" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="129.0" cy="453.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="133.1" cy="445.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="133.8" cy="426.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="142.6" cy="494.4" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="162.7" cy="480.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="165.0" cy="479.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="171.8" cy="475.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="180.7" cy="500.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="189.5" cy="482.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="198.1" cy="498.4" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="201.1" cy="501.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="233.6" cy="484.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="237.1" cy="491.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="247.9" cy="476.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="250.6" cy="478.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="256.0" cy="483.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="259.4" cy="510.7" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="262.1" cy="528.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="268.9" cy="484.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="270.9" cy="523.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="273.0" cy="507.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="273.6" cy="510.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="279.8" cy="527.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="285.2" cy="514.7" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="291.3" cy="508.1" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="292.0" cy="524.0" r="2.8" opacity="0.65"/>
+<polyline class="curve" points="78.0,455.2 82.4,455.1 86.7,455.0 91.1,455.0 95.5,455.1 99.8,455.3 104.2,455.6 108.6,456.0 112.9,456.5 117.3,457.1 121.7,457.8 126.0,458.6 130.4,459.6 134.8,460.7 139.1,461.9 143.5,463.3 147.9,464.8 152.2,466.5 156.6,468.3 161.0,470.2 165.3,472.2 169.7,474.2 174.1,476.3 178.4,478.3 182.8,480.3 187.2,482.3 191.6,484.2 195.9,486.0 200.3,487.6 204.7,489.2 209.0,490.7 213.4,492.0 217.8,493.3 222.1,494.5 226.5,495.6 230.9,496.7 235.2,497.7 239.6,498.6 244.0,499.5 248.3,500.4 252.7,501.3 257.1,502.1 261.4,502.9 265.8,503.7 270.2,504.4 274.5,505.1 278.9,505.8 283.3,506.4 287.6,507.1 292.0,507.7" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+<line class="line" x1="292.0" y1="412.0" x2="292.0" y2="566.0" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text class="ink2" x="292.0" y="406.0" font-size="12" font-weight="600" text-anchor="middle">today</text>
+<circle class="ink" cx="292.0" cy="507.7" r="4.5" />
+<text class="ink2" x="78.0" y="585.0" font-size="12" font-weight="400" text-anchor="middle">2020</text>
+<text class="ink2" x="148.8" y="585.0" font-size="12" font-weight="400" text-anchor="middle">2022</text>
+<text class="ink2" x="219.7" y="585.0" font-size="12" font-weight="400" text-anchor="middle">2024</text>
+<text class="ink2" x="444.0" y="585.0" font-size="12" font-weight="400" text-anchor="end">+3 years</text>
+<text class="ink2" x="261.0" y="609.0" font-size="12.5" font-weight="400" text-anchor="middle">kidney function (eGFR) · dots: measured</text>
+<rect class="card" x="488.0" y="328.0" width="452.0" height="292.0" rx="10" />
+<text class="ink" x="508.0" y="360.0" font-size="18" font-weight="650" text-anchor="start">Intervention modeling</text>
+<text class="ink2" x="508.0" y="383.0" font-size="14.5" font-weight="400" text-anchor="start">What would change if we treated differently?</text>
+<line class="grid" x1="546.0" y1="566.0" x2="912.0" y2="566.0" stroke-width="1.2" />
+<text class="ink2" x="538.0" y="570.0" font-size="12" font-weight="400" text-anchor="end">0</text>
+<line class="grid" x1="546.0" y1="515.0" x2="912.0" y2="515.0" stroke-width="1.2" />
+<text class="ink2" x="538.0" y="519.0" font-size="12" font-weight="400" text-anchor="end">50</text>
+<line class="grid" x1="546.0" y1="464.0" x2="912.0" y2="464.0" stroke-width="1.2" />
+<text class="ink2" x="538.0" y="468.0" font-size="12" font-weight="400" text-anchor="end">100</text>
+<line class="grid" x1="546.0" y1="413.0" x2="912.0" y2="413.0" stroke-width="1.2" />
+<text class="ink2" x="538.0" y="417.0" font-size="12" font-weight="400" text-anchor="end">150</text>
+<path class="gen" d="M760.0,507.7 L765.2,509.3 L770.5,511.0 L775.7,512.7 L781.0,514.3 L786.2,515.9 L791.4,517.4 L796.7,518.9 L801.9,520.2 L807.2,521.6 L812.4,522.8 L817.7,524.1 L822.9,525.2 L828.1,526.3 L833.4,527.4 L838.6,528.4 L843.9,529.4 L849.1,530.3 L854.3,531.2 L859.6,532.0 L864.8,532.8 L870.1,533.5 L875.3,534.3 L880.6,534.9 L885.8,535.6 L891.0,536.2 L896.3,536.8 L901.5,537.3 L906.8,537.9 L912.0,538.3 L912.0,554.7 L906.8,553.7 L901.5,552.7 L896.3,551.7 L891.0,550.7 L885.8,549.6 L880.6,548.5 L875.3,547.3 L870.1,546.1 L864.8,544.9 L859.6,543.6 L854.3,542.3 L849.1,540.9 L843.9,539.5 L838.6,538.0 L833.4,536.5 L828.1,534.9 L822.9,533.3 L817.7,531.6 L812.4,529.8 L807.2,528.0 L801.9,526.1 L796.7,524.1 L791.4,522.0 L786.2,519.9 L781.0,517.7 L775.7,515.4 L770.5,513.0 L765.2,510.4 L760.0,507.7Z" opacity="0.18"/>
+<path class="alt" d="M760.0,507.7 L765.2,507.3 L770.5,507.0 L775.7,506.9 L781.0,506.7 L786.2,506.6 L791.4,506.5 L796.7,506.4 L801.9,506.4 L807.2,506.4 L812.4,506.4 L817.7,506.5 L822.9,506.6 L828.1,506.7 L833.4,506.9 L838.6,507.1 L843.9,507.3 L849.1,507.6 L854.3,507.9 L859.6,508.2 L864.8,508.6 L870.1,508.9 L875.3,509.4 L880.6,509.8 L885.8,510.3 L891.0,510.7 L896.3,511.2 L901.5,511.7 L906.8,512.2 L912.0,512.7 L912.0,529.0 L906.8,528.1 L901.5,527.1 L896.3,526.2 L891.0,525.2 L885.8,524.3 L880.6,523.4 L875.3,522.4 L870.1,521.6 L864.8,520.7 L859.6,519.8 L854.3,519.0 L849.1,518.2 L843.9,517.4 L838.6,516.7 L833.4,516.0 L828.1,515.3 L822.9,514.6 L817.7,514.0 L812.4,513.4 L807.2,512.8 L801.9,512.2 L796.7,511.7 L791.4,511.1 L786.2,510.6 L781.0,510.1 L775.7,509.5 L770.5,509.0 L765.2,508.4 L760.0,507.7Z" opacity="0.18"/>
+<polyline class="gens" points="760.0,507.7 765.2,509.9 770.5,512.1 775.7,514.2 781.0,516.2 786.2,518.2 791.4,520.0 796.7,521.8 801.9,523.5 807.2,525.2 812.4,526.8 817.7,528.3 822.9,529.8 828.1,531.2 833.4,532.5 838.6,533.8 843.9,535.1 849.1,536.3 854.3,537.4 859.6,538.5 864.8,539.6 870.1,540.6 875.3,541.6 880.6,542.6 885.8,543.5 891.0,544.4 896.3,545.2 901.5,546.0 906.8,546.8 912.0,547.5" fill="none" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline class="alts" points="760.0,507.7 765.2,507.9 770.5,508.1 775.7,508.4 781.0,508.6 786.2,508.8 791.4,509.1 796.7,509.4 801.9,509.7 807.2,510.0 812.4,510.3 817.7,510.7 822.9,511.1 828.1,511.5 833.4,512.0 838.6,512.5 843.9,513.0 849.1,513.5 854.3,514.1 859.6,514.7 864.8,515.4 870.1,516.0 875.3,516.7 880.6,517.4 885.8,518.2 891.0,518.9 896.3,519.6 901.5,520.4 906.8,521.2 912.0,521.9" fill="none" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<text class="altt" x="910.0" y="503.9" font-size="13" font-weight="600" text-anchor="end">new medication today</text>
+<text class="gent" x="850.0" y="551.5" font-size="13" font-weight="600" text-anchor="end">unchanged</text>
+<line class="line" x1="920.0" y1="521.9" x2="920.0" y2="547.5" stroke-width="2" />
+<line class="line" x1="916.0" y1="521.9" x2="920.0" y2="521.9" stroke-width="2" />
+<line class="line" x1="916.0" y1="547.5" x2="920.0" y2="547.5" stroke-width="2" />
+<circle class="dot" cx="558.4" cy="414.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="560.0" cy="479.1" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="561.1" cy="422.0" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="567.2" cy="473.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="570.0" cy="473.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="580.1" cy="460.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="580.8" cy="449.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="581.4" cy="462.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="584.8" cy="458.7" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="585.5" cy="443.0" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="586.2" cy="413.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="595.3" cy="490.1" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="597.0" cy="453.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="601.1" cy="445.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="601.8" cy="426.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="610.6" cy="494.4" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="630.7" cy="480.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="633.0" cy="479.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="639.8" cy="475.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="648.7" cy="500.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="657.5" cy="482.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="666.1" cy="498.4" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="669.1" cy="501.8" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="701.6" cy="484.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="705.1" cy="491.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="715.9" cy="476.9" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="718.6" cy="478.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="724.0" cy="483.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="727.4" cy="510.7" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="730.1" cy="528.3" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="736.9" cy="484.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="738.9" cy="523.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="741.0" cy="507.2" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="741.6" cy="510.5" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="747.8" cy="527.6" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="753.2" cy="514.7" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="759.3" cy="508.1" r="2.8" opacity="0.65"/>
+<circle class="dot" cx="760.0" cy="524.0" r="2.8" opacity="0.65"/>
+<polyline class="curve" points="546.0,455.2 550.4,455.1 554.7,455.0 559.1,455.0 563.5,455.1 567.8,455.3 572.2,455.6 576.6,456.0 580.9,456.5 585.3,457.1 589.7,457.8 594.0,458.6 598.4,459.6 602.8,460.7 607.1,461.9 611.5,463.3 615.9,464.8 620.2,466.5 624.6,468.3 629.0,470.2 633.3,472.2 637.7,474.2 642.1,476.3 646.4,478.3 650.8,480.3 655.2,482.3 659.6,484.2 663.9,486.0 668.3,487.6 672.7,489.2 677.0,490.7 681.4,492.0 685.8,493.3 690.1,494.5 694.5,495.6 698.9,496.7 703.2,497.7 707.6,498.6 712.0,499.5 716.3,500.4 720.7,501.3 725.1,502.1 729.4,502.9 733.8,503.7 738.2,504.4 742.5,505.1 746.9,505.8 751.3,506.4 755.6,507.1 760.0,507.7" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+<line class="line" x1="760.0" y1="412.0" x2="760.0" y2="566.0" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text class="ink2" x="760.0" y="406.0" font-size="12" font-weight="600" text-anchor="middle">today</text>
+<circle class="ink" cx="760.0" cy="507.7" r="4.5" />
+<text class="ink2" x="546.0" y="585.0" font-size="12" font-weight="400" text-anchor="middle">2020</text>
+<text class="ink2" x="616.8" y="585.0" font-size="12" font-weight="400" text-anchor="middle">2022</text>
+<text class="ink2" x="687.7" y="585.0" font-size="12" font-weight="400" text-anchor="middle">2024</text>
+<text class="ink2" x="912.0" y="585.0" font-size="12" font-weight="400" text-anchor="end">+3 years</text>
+<text class="ink2" x="729.0" y="609.0" font-size="12.5" font-weight="400" text-anchor="middle">kidney function (eGFR) · the bracket is the effect</text>
+</svg>
