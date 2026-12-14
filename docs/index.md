@@ -1,237 +1,138 @@
 # EHR Sequencing
 
-**Research Framework for Longitudinal EHR Sequence Modeling**
+**Reading a medical record as a sequence, to understand how a disease unfolds and what may come next**
 
-> A comprehensive toolkit for exploring temporal representations, learning objectives, and model architectures for disease progression, survival analysis, and temporal phenotyping under censoring and irregular follow-up.
+[Source code on GitHub](https://github.com/pleiadian53/ehr-sequencing)
 
----
+Over ten years, one patient leaves 3,224 entries in a hospital's databases. Blood tests sit in one table, prescriptions in another, diagnoses and procedures in two more. Each entry is a date and a code, such as `433144002` or `33914-3`, and the codes come from three different coding systems. Read row by row, they say very little. Put back in order, they tell a story: kidney disease was first noted in 2017, it moved to its second stage four years later, and in early 2025 it reached the third.
 
-## Overview
+This project puts records in order and then learns to read them. The entries are grouped into visits, the visits are placed in time, and a model reads the sequence the way a clinician leafs through a chart, from the beginning up to today. Then it is asked what may come next.
 
-EHR Sequencing applies sequence modeling techniques from genomics and NLP to Electronic Health Records, treating medical codes as "words" and patient histories as "documents" to enable:
+![On the left, a cloud of medical codes in four colors: diagnoses, tests, procedures and medications. Threads lead from the codes into a glowing double helix. Each rung of the helix is one of 72 visits over ten years, and the helix descends as kidney function falls through three stages of kidney disease. At the last visit, marked today, it opens into a fan of possible futures.](images/record-to-sequence.svg)
 
-- **Disease Progression Modeling** - Predict future diagnoses and outcomes
-- **Survival Analysis** - Time-to-event modeling with proper censoring handling
-- **Temporal Phenotyping** - Discover disease subtypes from patient trajectories  
-- **Patient Segmentation** - Cluster patients by clinical similarity
-- **Clinical Trajectory Analysis** - Understand disease evolution patterns
+***Figure 1.** One patient's record, sequenced. The codes, the visits with their dates, and the decline in kidney function come from a synthetic patient made with [Synthea](https://github.com/synthetichealth/synthea), so no real person's data is shown. The futures on the right are drawn.*
 
-### The Analogy
+The name borrows from genomics. DNA could be read once there was a way to turn a tube of fragments into an ordered text, and the models that now interpret genomes all start from that text. A health record needs the same first step. It even has its own small alphabet, the four kinds of entries that color the rungs in Figure 1: diagnoses, tests, procedures and medications.
 
+The comparison also shows what is special about health records. Letters of DNA sit at even distances, while visits do not. Two weeks between visits and ten months between visits mean different things, and a visit can hold a single code or ninety of them. Records also end for reasons that have nothing to do with the disease, for example when a patient moves away. A method for health records has to handle all of this, and that is what the project is about.
+
+## From rows to a forecast
+
+![Four steps. One: rows of codes from several tables, in no useful order. Two: the codes grouped into visits. Three: seven visits on a time line with 14 to 56 days between them. Four: each visit looks back at earlier ones, and a model forecasts the chance of an event over the next three visits.](images/from-rows-to-forecast.svg)
+
+***Figure 2.** The same patient, between October 2024 and March 2025. The rows, visits and dates are from the record. The bars in step 4 are drawn.*
+
+A query returns the rows in step 1, and nothing in them says which ones belong together. Step 2 collects the codes of each visit and puts them in a fixed order, so that every visit is laid out the same way. The February visit now stands out: kidney function (eGFR) has dropped from 81 to 54, and the third stage of kidney disease is diagnosed on the same day. Step 3 puts the visits on a time line and keeps the gaps between them, because how often a patient comes in is information too.
+
+In step 4 a model reads the visits in order. Each visit may look back at the ones before it and never at the ones after, which is the situation a doctor is in. From the last visit, the model estimates the chance that an event, such as the next disease stage, will have happened by each of the next few visits.
+
+```mermaid
+flowchart LR
+    R["<b>Record</b><br/>rows of codes"] --> V["<b>Visits</b><br/>grouped and ordered"]
+    V --> S["<b>Sequence</b><br/>codes, ages, gaps"]
+    S --> E["<b>Encoder</b><br/>reads the past, visit by visit"]
+    E --> F["<b>Forecast</b><br/>chance of the event<br/>at each coming visit"]
+
+    style R fill:#f1f0ec,stroke:#8f8e88,stroke-width:2px,color:#000
+    style V fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+    style S fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+    style E fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#000
+    style F fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#000
 ```
-DNA Sequences (ATCG...)  →  Genomic Language Models
-    ↓                              ↓
-Medical Code Sequences   →  EHR Sequencing Models
-(LOINC, SNOMED, ICD...)      (This Project)
-```
 
----
+Three encoders share this pipeline, from a compact recurrent network to transformers, so they can be compared on the same question. The **[methodology series](methodology/README.md)** follows the patient in Figure 2 through every step.
 
-## Key Features
+## What a sequence is for
 
-### 🏥 **Comprehensive Data Pipeline**
-- **Multi-source adapters**: Synthea, MIMIC-III support
-- **Visit grouping**: Semantic code ordering (diagnoses → procedures → medications)
-- **Flexible tokenization**: Visit-based, flat, or hierarchical sequences
-- **PyTorch integration**: Ready-to-use datasets and dataloaders
+Chronic diseases unfold over years, and most of what we know about how they unfold is buried in records like this one. Once a record is a sequence, it can answer questions that a table cannot.
 
-### 🧬 **Survival Analysis**
-- **Discrete-time survival models**: LSTM-based hazard prediction
-- **Synthetic outcome generation**: Validated correlation (r = -0.5)
-- **Proper censoring handling**: Negative log-likelihood loss
-- **C-index evaluation**: Fixed-horizon risk scores to avoid length bias
+![Four panels. Disease progression: stages so far and expected next for kidney disease, COPD and cancer. Survival analysis: two curves of the share of patients still free of an event over five years. Prognostic forecast: one patient's kidney function with a widening range for the next three years. Intervention modeling: the same patient with two futures, treatment unchanged and a new medication started today.](images/what-it-is-for.svg)
 
-### 🤖 **Model Architectures**
-- **LSTM baseline**: Visit-level sequence encoding
-- **Discrete-time survival LSTM**: Hazard prediction at each visit
-- **Extensible framework**: Easy to add Transformers, BEHRT, etc.
+***Figure 3.** Four questions for a mature pipeline. These are drawings, except for the gray dots, which are the kidney measurements of the patient in Figure 1.*
 
-### 📊 **Evaluation & Validation**
-- **Concordance index (C-index)**: Survival model ranking quality
-- **Synthetic data validation**: Fast iteration with pre-validated outcomes
-- **Memory estimation**: Plan GPU requirements before training
+**Disease progression.** Chronic kidney disease, COPD and many cancers are described in stages. Two patients at the same stage can be on very different paths, and the order and pace of what came before is what tells them apart. A progression model places a patient on the path and says which stage is likely next.
 
----
+**Survival analysis.** Often the question is not whether something happens but when: the next hospital stay, the start of dialysis, a relapse. Some patients leave before we find out, and survival analysis is the part of statistics that still learns from them.
 
-## Quick Start
+**Prognostic forecast.** Here the question is about one person. Given this history, where is this patient likely to be in three years, and how sure can we be? An honest answer is a range that widens with time.
 
-### Installation
+**Intervention modeling.** This is the most useful question and the hardest one. A forecast says what is likely if things go on as they are. A clinician wants to know what would change with a different treatment. Records alone can mislead here, because sicker patients receive more treatment, so a simple model may conclude that the treatment made them sick. The sibling project [ssl-lab](https://github.com/pleiadian53/ssl-lab) studies the same question at the scale of a single day in its work on [digital phenotyping](https://github.com/pleiadian53/ssl-lab/blob/main/examples/digital_phenotyping/README.md), where meals, walks and insulin act on one person's glucose and their order matters.
+
+The **[applications overview](applications/README.md)** takes each of these further, with what is built and what it still needs.
+
+## Where the project stands
+
+The pipeline in Figure 2 runs from end to end, and **survival analysis** is the application in focus. Models are developed on synthetic patients whose true risk is known, because that shows how much of the signal a model has found. The current benchmark asks one question of every model: from a patient's first three visits, what is the chance of the event within the next three? On 20,000 synthetic patients, the best sequence model does as well as a classical Cox model that is handed the right clinical features. The sequence model had to find them in the raw codes by itself. Both are still well below the best score possible, an AUC of 0.55 against 0.66, where 0.5 is a coin flip.
+
+The next benchmark lets events come later in a patient's history, so that there is more of a story to read than three visits can hold, and real hospital records come after that. [What works today](project/features.md) lists the parts and their state, and [the third methodology page](methodology/03-forecasting-and-scoring.md) has the numbers.
+
+## Get started
 
 ```bash
-# 1. Clone repository
 git clone https://github.com/pleiadian53/ehr-sequencing.git
 cd ehr-sequencing
-
-# 2. Create conda environment (choose your platform)
-# macOS (M1/M2/M3):
-mamba env create -f environment-macos.yml
-# Linux/Windows with NVIDIA GPU:
-mamba env create -f environment-cuda.yml
-# CPU-only:
-mamba env create -f environment-cpu.yml
-
-# 3. Activate environment
+mamba env create -f environment-macos.yml    # or environment-cuda.yml, environment-cpu.yml
 mamba activate ehrsequencing
-
-# 4. Install package with poetry
-poetry install
-
-# 5. Verify installation
-python -c "import ehrsequencing; print(f'✅ EHR Sequencing v{ehrsequencing.__version__} ready!')"
+pip install -e .
 ```
 
-See [Installation Guide](INSTALL.md) for detailed instructions.
+The quickest way to see everything work is a small run of the benchmark. It makes 200 synthetic patients, trains the three models for two passes over the data and scores them, so there is nothing to download. With so few patients the scores themselves mean little.
 
-### Basic Usage
+```bash
+python examples/survival_analysis/benchmark_survival.py --data-scale smoke --seeds 0 --epochs 2
+```
+
+To sequence records of your own, start from a folder of [Synthea](setup/synthea_setup.md) CSV files:
 
 ```python
 from ehrsequencing.data import SyntheaAdapter, VisitGrouper, PatientSequenceBuilder
 
-# 1. Load EHR data
-adapter = SyntheaAdapter('data/synthea/')
+# Rows from four tables, as one list of coded events
+adapter = SyntheaAdapter("data/synthea/")
 patients = adapter.load_patients(limit=100)
 events = adapter.load_events(patient_ids=[p.patient_id for p in patients])
 
-# 2. Group events into visits (with semantic code ordering)
-grouper = VisitGrouper(strategy='hybrid', preserve_code_types=True)
-patient_visits = grouper.group_by_patient(events)
+# Events into visits, one list of visits per patient
+grouper = VisitGrouper(strategy="hybrid")
+visits = list(grouper.group_by_patient(events).values())
 
-# 3. Build patient sequences
+# Visits into sequences a model can read
 builder = PatientSequenceBuilder(max_visits=50, max_codes_per_visit=100)
-vocab = builder.build_vocabulary(patient_visits, min_frequency=5)
-sequences = builder.build_sequences(patient_visits, min_visits=2)
-
-# 4. Create PyTorch dataset
-dataset = builder.create_dataset(sequences)
-print(f"Created dataset with {len(dataset)} patients")
-print(f"Vocabulary size: {len(vocab)}")
+vocab = builder.build_vocabulary(visits, min_frequency=5)
+dataset = builder.create_dataset(builder.build_sequences(visits, min_visits=2))
 ```
 
-### Survival Analysis Example
-
-```python
-from ehrsequencing.models import DiscreteTimeSurvivalLSTM
-from ehrsequencing.synthetic.survival import DiscreteTimeSurvivalGenerator
-
-# Generate synthetic outcomes
-generator = DiscreteTimeSurvivalGenerator(censoring_rate=0.3)
-outcome = generator.generate(sequences)
-
-# Train survival model
-model = DiscreteTimeSurvivalLSTM(
-    vocab_size=len(vocab),
-    embedding_dim=128,
-    hidden_dim=256
-)
-
-# Evaluate with C-index
-# See notebooks/02_survival_analysis/ for complete workflow
-```
-
----
+[INSTALL.md](INSTALL.md) covers each platform in detail.
 
 ## Documentation
 
-### 📚 **Tutorials**
-- [Survival Analysis: Prediction Problem](notebooks/02_survival_analysis/TUTORIAL_01_prediction_problem.md)
-- [Synthetic Data Design & Labeling](notebooks/02_survival_analysis/TUTORIAL_02_synthetic_data_design.md)
-- [Loss Function Formulation](notebooks/02_survival_analysis/TUTORIAL_03_loss_function.md)
+| Page | What it covers |
+|---|---|
+| **[Methodology](methodology/README.md)** | How a record becomes a sequence, how models read it, and how forecasts are scored |
+| **[Applications](applications/README.md)** | Progression, survival, prognosis and intervention, and what each one needs |
+| **[What works today](project/features.md)** | The parts of the toolkit and their state |
+| **[Repository layout](project/repository-layout.md)** | Where things live, and where to start reading the code |
+| **[Survival analysis, in depth](methods/discrete_time_survival_analysis/README.md)** | A ten-part tutorial, from the survival framework to the hierarchical transformer |
+| **[Predicting without seeing the future](methods/causal_survival_analysis/causal-survival-analysis-1.md)** | The most common mistake in modeling health records, and how to avoid it |
+| **[Notebooks](notebooks/README.md)** | Exploring Synthea data and training a first survival model |
 
-### 📓 **Notebooks**
-- [Discrete-Time Survival LSTM](notebooks/02_survival_analysis/01_discrete_time_survival_lstm.ipynb)
+## Related projects
 
-### 📖 **Methods**
-- [Causal Survival Analysis](methods/causal-survival-analysis-1.md)
-- [Modern Code Embeddings](methods/modern-code-embeddings.md)
-
-### 🛠️ **Guides**
-- [Data Generation with Synthea](data_generation/data_generation_guide.md)
-- [Pretrained Embeddings](pretrained_embeddings_guide.md)
-- [RunPods Training](runpods_training_guide.md)
-
----
-
-## Project Status
-
-**Phase:** 1.5 - Survival Analysis (80% Complete)  
-**Version:** 0.1.0 (Alpha)  
-**Status:** Active Development
-
-### Recent Updates (January 2026)
-- ✅ Implemented discrete-time survival LSTM model
-- ✅ Created synthetic outcome generator with validated correlation
-- ✅ Resolved C-index calculation issues (achieved 0.65-0.70)
-- ✅ Comprehensive survival analysis tutorials
-- 🔄 Next: Code embeddings (Med2Vec, BEHRT)
-
-See the project repository for detailed development plan.
-
----
-
-## Research Focus
-
-This project explores multiple dimensions of EHR sequence modeling:
-
-### **Temporal Representations**
-- Visit-based sequences
-- Flat event streams
-- Hierarchical code structures
-- Time-aware embeddings
-
-### **Learning Objectives**
-- Supervised prediction (disease onset, mortality)
-- Self-supervised pre-training (masked language modeling)
-- Survival analysis (time-to-event with censoring)
-- Representation learning (patient embeddings)
-
-### **Model Architectures**
-- LSTMs (baseline and survival variants)
-- Transformers (BEHRT-style)
-- Graph neural networks (code relationships)
-- Hybrid architectures
-
-### **Real-World Challenges**
-- Censoring (patients lost to follow-up)
-- Irregular sampling (variable visit frequencies)
-- Missing data (incomplete records)
-- Length bias (variable sequence lengths)
-
----
+- **[ssl-lab](https://github.com/pleiadian53/ssl-lab)** develops self-supervised and generative models for biological data, and studies how to predict the effect of an action.
+- **[GRL](https://github.com/pleiadian53/GRL)** develops the theory behind those actions, in which a treatment or a meal is a transformation of a person's state.
+- **[loinc-predictor](https://github.com/pleiadian53/loinc-predictor)** assigns standard codes to laboratory tests, which is the step before this one when a record's codes are missing or wrong.
 
 ## Citation
 
-If you use this framework in your research, please cite:
-
 ```bibtex
-@software{ehr_sequencing_2026,
-  title = {EHR Sequencing: Research Framework for Longitudinal EHR Modeling},
-  author = {EHR Sequencing Research Team},
-  year = {2026},
-  url = {https://github.com/pleiadian53/ehr-sequencing}
+@software{chiu_ehr_sequencing_2026,
+  title  = {EHR Sequencing: Reading Health Records as Sequences},
+  author = {Chiu, Barnett},
+  year   = {2026},
+  url    = {https://github.com/pleiadian53/ehr-sequencing}
 }
 ```
 
----
-
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
----
-
-## Acknowledgments
-
-- **Synthea**: Synthetic patient data generation
-- **PyHealth**: Reference implementations for EHR modeling
-- **Material for MkDocs**: Documentation framework with LaTeX support
-
----
-
-## Contact
-
-- **GitHub**: [pleiadian53/ehr-sequencing](https://github.com/pleiadian53/ehr-sequencing)
-- **Issues**: [Report bugs or request features](https://github.com/pleiadian53/ehr-sequencing/issues)
-
----
-
-**Built with ❤️ for advancing healthcare AI research**
+MIT

@@ -124,6 +124,15 @@ plugins:
 # Navigation structure
 nav:
   - Home: index.md
+  - 'Methodology':
+      - 'Overview': methodology/README.md
+      - '1. From Codes to a Sequence': methodology/01-from-codes-to-a-sequence.md
+      - '2. Reading a Sequence': methodology/02-reading-a-sequence.md
+      - '3. Forecasting and Scoring': methodology/03-forecasting-and-scoring.md
+  - 'Applications':
+      - 'Overview': applications/README.md
+      - 'Survival Analysis': applications/survival_analysis.md
+      - 'Benchmarking': applications/benchmarking.md
   - 'Getting Started':
       - 'Installation': INSTALL.md
       - 'Setup Overview': setup/README.md
@@ -177,9 +186,9 @@ nav:
   - 'Pretrained Embeddings':
       - 'Overview': pretrained_embeddings/README.md
       - 'Guide': pretrained_embeddings/guide.md
-  - 'Applications':
-      - 'Benchmarking': applications/benchmarking.md
-      - 'Survival Analysis': applications/survival_analysis.md
+  - 'Project':
+      - 'What Works Today': project/features.md
+      - 'Repository Layout': project/repository-layout.md
   - 'Products':
       - 'Overview': products/README.md
 
