@@ -4779,7 +4779,7 @@ print(f"   Negative (no diabetes): {num_negative} ({num_negative/len(dataset_ite
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="c1"># Collate function (same as in train_lstm_baseline.py)</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="c1"># Collate function (same as in synthea_landmark_forecast.py)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">collate_fn</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Collate function for DataLoader.</span>
@@ -4815,7 +4815,7 @@ print(f"   Negative (no diabetes): {num_negative} ({num_negative/len(dataset_ite
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"✅ Collate function defined"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-14"># Collate function (same as in train_lstm_baseline.py)
+<div class="clipboard-copy-txt" id="cell-14"># Collate function (same as in synthea_landmark_forecast.py)
 def collate_fn(batch):
     """
     Collate function for DataLoader.
@@ -5400,7 +5400,7 @@ print("\n✅ Pipeline visualization complete!")</div>
 </ul>
 <h3 id="next-steps">Next Steps:<a class="anchor-link" href="#next-steps">¶</a></h3><ul>
 <li>See <code>data_shape_transformations.md</code> for detailed shape documentation</li>
-<li>See <code>examples/train_lstm_baseline.py</code> for full training script</li>
+<li>See <code>examples/survival_analysis/synthea_landmark_forecast.py</code> for full training script</li>
 <li>Experiment with different prediction tasks (readmission, mortality, etc.)</li>
 <li>Try different model configurations (attention, bidirectional LSTM, etc.)</li>
 </ul>
