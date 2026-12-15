@@ -3124,6 +3124,11 @@
 <td>Builds the vocabulary, encodes and pads the visits, and returns a PyTorch dataset</td>
 <td><a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/sequence_builder.py"><code>sequence_builder.py</code></a></td>
 </tr>
+<tr>
+<td><strong>Landmark examples</strong></td>
+<td>Asks about each patient on a given date: the record is cut there, and the answer is whether a first diagnosis follows within a chosen time</td>
+<td><a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/landmarks.py"><code>landmarks.py</code></a></td>
+</tr>
 </tbody>
 </table>
 <h2 id="models">Models<a class="headerlink" href="#models" title="Permanent link">&para;</a></h2>
@@ -3189,6 +3194,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>Worked example</strong></td>
+<td>Goes from Synthea tables to a scored forecast of a first diagnosis of heart disease within three years, next to two simpler models</td>
+<td><a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/train_lstm_baseline.py"><code>train_lstm_baseline.py</code></a></td>
+</tr>
 <tr>
 <td><strong>Benchmark</strong></td>
 <td>Trains all models on the same patients and scores them on the same questions, over several seeds</td>
