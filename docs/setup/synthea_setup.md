@@ -481,8 +481,8 @@ After generating data:
 2. **Train LSTM baseline:**
    ```bash
    python examples/train_lstm_baseline.py \
-       --data-path data/synthea/dev \
-       --output-dir results/lstm_baseline
+       --data-dir data/synthea/dev \
+       --output-dir output/lstm_baseline
    ```
 
 3. **Implement Med2Vec embeddings** (Phase 2)

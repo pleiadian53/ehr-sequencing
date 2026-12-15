@@ -375,10 +375,8 @@ After completing these notebooks:
 1. **Run production training:**
    ```bash
    python examples/train_lstm_baseline.py \
-       --data_dir /path/to/synthea \
-       --max_patients 1000 \
-       --num_epochs 10 \
-       --output_dir ./outputs
+       --data-dir /path/to/synthea \
+       --output-dir output/lstm_baseline
    ```
 
 2. **Experiment with models:**

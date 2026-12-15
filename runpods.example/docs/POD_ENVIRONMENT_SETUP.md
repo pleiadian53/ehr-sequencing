@@ -769,7 +769,7 @@ Once environment is set up:
    cd /workspace/ehr-sequencing
    
    # Example: Train LSTM baseline
-   python examples/train_lstm_baseline.py --data_path /workspace/data/synthea
+   python examples/train_lstm_baseline.py --data-dir /workspace/data/synthea
    
    # Example: Train survival model
    python examples/train_survival_lstm.py --data_path /workspace/data/synthea --epochs 50
