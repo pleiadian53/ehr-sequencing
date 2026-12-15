@@ -18,7 +18,8 @@ Reusable code lives in the library under `src/`. The scripts in `examples/` put 
 ```
 src/ehrsequencing/
   data/         adapters for data sources, the visit grouper, the sequence builder,
-                and one dataset class for each kind of model
+                forecasting examples cut at a date, and one dataset
+                class for each kind of model
   models/       LSTM, flat and hierarchical BEHRT, the shared forecast head,
                 masked-code pretraining, LoRA, loss functions
   embeddings/   loading code embeddings published by others
@@ -33,6 +34,9 @@ src/ehrsequencing/
 
 ```
 examples/
+  train_lstm_baseline.py
+                        the shortest complete example: Synthea tables in,
+                        a scored three-year forecast of heart disease out
   survival_analysis/    benchmark_survival.py compares all models on one question;
                         the train_*.py scripts train one model at a time
   pretrain_finetune/    masked-code pretraining, fine-tuning with LoRA, and

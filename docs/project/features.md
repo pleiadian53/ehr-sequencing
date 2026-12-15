@@ -9,6 +9,7 @@ The toolkit covers the whole way from raw tables to scored forecasts. This page 
 | **Adapters** | Read a data source and turn its rows into medical events. Synthea is supported, and a base class defines what a new source has to provide | [`data/adapters/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/src/ehrsequencing/data/adapters) |
 | **Visit grouper** | Groups events into visits by encounter, by day, by time window, or by encounter with the day as fallback, and orders the codes of a visit by kind | [`visit_grouper.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/visit_grouper.py) |
 | **Sequence builder** | Builds the vocabulary, encodes and pads the visits, and returns a PyTorch dataset | [`sequence_builder.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/sequence_builder.py) |
+| **Landmark examples** | Asks about each patient on a given date: the record is cut there, and the answer is whether a first diagnosis follows within a chosen time | [`landmarks.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/landmarks.py) |
 
 ## Models
 
@@ -33,6 +34,7 @@ Real health records are private and come with rules about who may see them. Two 
 
 | Part | What it does | Code |
 |---|---|---|
+| **Worked example** | Goes from Synthea tables to a scored forecast of a first diagnosis of heart disease within three years, next to two simpler models | [`train_lstm_baseline.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/train_lstm_baseline.py) |
 | **Benchmark** | Trains all models on the same patients and scores them on the same questions, over several seeds | [`benchmark_survival.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/survival_analysis/benchmark_survival.py) |
 | **Scores** | Ranking (AUC), accuracy of the chances (Brier score) and calibration, all corrected for patients who leave early | [`landmark_metrics.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/evaluation/landmark_metrics.py) |
 | **References** | A Cox model with clinical features, and the ceiling that follows from the true risk | [`landmark_baselines.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/evaluation/landmark_baselines.py) |
