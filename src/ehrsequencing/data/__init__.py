@@ -5,12 +5,14 @@ This module provides:
 - Data adapters for various EHR sources (Synthea, MIMIC, etc.)
 - Visit grouping with semantic code ordering
 - Patient sequence building for temporal modeling
+- Forecasting examples, with the record cut at the date of the question
 - Synthetic data generators for testing and demos
 """
 
 from .adapters import BaseEHRAdapter, MedicalEvent, PatientInfo, SyntheaAdapter
 from .visit_grouper import Visit, VisitGrouper
 from .sequence_builder import PatientSequence, PatientSequenceBuilder, PatientSequenceDataset
+from .landmarks import LandmarkExample, landmark_examples
 
 __all__ = [
     # Adapters for real EHR data sources (Synthea, MIMIC, etc.)
@@ -25,6 +27,9 @@ __all__ = [
     'PatientSequence',
     'PatientSequenceBuilder',
     'PatientSequenceDataset',
+    # Forecasting examples
+    'LandmarkExample',
+    'landmark_examples',
 ]
 
 # Note: Synthetic data generators have been moved to ehrsequencing.synthetic
