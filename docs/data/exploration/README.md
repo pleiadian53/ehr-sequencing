@@ -374,9 +374,9 @@ After completing these notebooks:
 
 1. **Run production training:**
    ```bash
-   python examples/train_lstm_baseline.py \
+   python examples/survival_analysis/synthea_landmark_forecast.py \
        --data-dir /path/to/synthea \
-       --output-dir output/lstm_baseline
+       --output-dir output/synthea_landmark_forecast
    ```
 
 2. **Experiment with models:**
@@ -399,7 +399,7 @@ After completing these notebooks:
 ## Related Resources
 
 - [Synthea Setup](../../setup/synthea_setup.md) - Synthea data generation
-- `examples/train_lstm_baseline.py` - Production training script
+- `examples/survival_analysis/synthea_landmark_forecast.py` - Production training script
 - `src/ehrsequencing/models/lstm_baseline.py` - Model implementation
 - `src/ehrsequencing/data/` - Data processing modules
 

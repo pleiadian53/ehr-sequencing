@@ -34,7 +34,7 @@ Real health records are private and come with rules about who may see them. Two 
 
 | Part | What it does | Code |
 |---|---|---|
-| **Worked example** | Goes from Synthea tables to a scored forecast of a first diagnosis of heart disease within three years, next to two simpler models | [`train_lstm_baseline.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/train_lstm_baseline.py) |
+| **Worked example** | Goes from Synthea tables to a scored forecast of a first diagnosis of heart disease within three years, next to two simpler models | [`synthea_landmark_forecast.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/survival_analysis/synthea_landmark_forecast.py) |
 | **Benchmark** | Trains all models on the same patients and scores them on the same questions, over several seeds | [`benchmark_survival.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/survival_analysis/benchmark_survival.py) |
 | **Scores** | Ranking (AUC), accuracy of the chances (Brier score) and calibration, all corrected for patients who leave early | [`landmark_metrics.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/evaluation/landmark_metrics.py) |
 | **References** | A Cox model with clinical features, and the ceiling that follows from the true risk | [`landmark_baselines.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/evaluation/landmark_baselines.py) |

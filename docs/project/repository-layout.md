@@ -34,11 +34,11 @@ src/ehrsequencing/
 
 ```
 examples/
-  train_lstm_baseline.py
-                        the shortest complete example: Synthea tables in,
-                        a scored three-year forecast of heart disease out
   survival_analysis/    benchmark_survival.py compares all models on one question;
-                        the train_*.py scripts train one model at a time
+                        the train_*.py scripts train one model at a time;
+                        synthea_landmark_forecast.py is the shortest complete
+                        example: Synthea tables in, a scored three-year
+                        forecast of heart disease out
   pretrain_finetune/    masked-code pretraining, fine-tuning with LoRA, and
                         experiments on moving a model to a different population
   benchmarking/         comparison with PyHealth models

@@ -133,7 +133,7 @@ For first-time users, follow this sequence:
    - Common pitfalls
 
 4. Explore production code in `examples/`
-   - `train_lstm_baseline.py` - Full training script
+   - `survival_analysis/synthea_landmark_forecast.py` - Full training script
    - See how notebooks translate to production
 
 ## Notebook Philosophy
@@ -286,7 +286,7 @@ When adding new notebooks:
 
 ### Examples
 
-- `examples/train_lstm_baseline.py` - LSTM training script
+- `examples/survival_analysis/synthea_landmark_forecast.py` - LSTM training script
 - `examples/` - Production-ready scripts
 
 ## Questions?

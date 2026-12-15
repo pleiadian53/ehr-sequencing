@@ -480,9 +480,9 @@ After generating data:
 
 2. **Train LSTM baseline:**
    ```bash
-   python examples/train_lstm_baseline.py \
+   python examples/survival_analysis/synthea_landmark_forecast.py \
        --data-dir data/synthea/dev \
-       --output-dir output/lstm_baseline
+       --output-dir output/synthea_landmark_forecast
    ```
 
 3. **Implement Med2Vec embeddings** (Phase 2)

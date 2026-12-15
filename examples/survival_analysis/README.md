@@ -9,6 +9,7 @@ survival_analysis/
 ├── README.md                      # This file
 ├── train_lstm_demo.py             # Educational demo (small datasets, notebooks)
 ├── train_lstm.py                  # Production training script (full-scale)
+├── synthea_landmark_forecast.py   # Forecast a first diagnosis on Synthea records, next to two simpler models
 └── docs/
     └── runpods_training_guide.md  # Guide for cloud GPU training
 ```
@@ -83,6 +84,25 @@ python examples/survival_analysis/train_lstm.py \
 ```
 
 **Expected performance**: C-index 0.65-0.75 (with 1000+ patients)
+
+---
+
+### `synthea_landmark_forecast.py`
+
+**Purpose**: The shortest complete path from Synthea tables to a scored forecast on records with real dates.
+
+**The question**: an adult of 40 or older has no ischemic heart disease on record on a given date. Will a first diagnosis, or a first heart attack, follow within three years? The question is asked on six dates a year apart, and on each date the model sees only what was recorded before it. Training, validation and test sets hold different patients.
+
+**What it compares**: the LSTM next to a logistic regression on age and sex, and a logistic regression that also sees which codes occur in the history but not their order. Each is scored by test AUC with a 95% range from resampling test patients, and by average precision.
+
+**Example usage**:
+```bash
+python examples/survival_analysis/synthea_landmark_forecast.py \
+    --data-dir ~/work/loinc-predictor/data/synthea/all_cohorts/ \
+    --output-dir output/synthea_landmark_forecast
+```
+
+With about 1,000 Synthea patients, each test set holds only some 20 patients who develop the disease, so the ranges are wide. Several seeds or a larger cohort belong on the pod.
 
 ---
 

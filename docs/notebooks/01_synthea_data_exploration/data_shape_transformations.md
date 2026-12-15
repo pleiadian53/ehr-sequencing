@@ -636,5 +636,5 @@ This document provides a complete reference for data shapes throughout the EHR s
 For implementation details, see:
 - `01_synthea_data_exploration.ipynb` - Data loading and exploration
 - `01a_lstm_data_preparation.ipynb` - LSTM input preparation
-- `examples/train_lstm_baseline.py` - Full training pipeline
+- `examples/survival_analysis/synthea_landmark_forecast.py` - Full training pipeline
 - `src/ehrsequencing/models/lstm_baseline.py` - Model architecture

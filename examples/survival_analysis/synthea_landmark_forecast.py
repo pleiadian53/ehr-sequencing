@@ -22,12 +22,17 @@ The LSTM is scored next to two simpler models. The first knows only age and sex.
 logistic regression that also sees which codes occur in the history, but not their order. An LSTM that
 does not beat them has learned nothing from the sequence.
 
+This is a survival question asked at a landmark with a single horizon: the chance that the event
+happens within three years of the date the question is asked. `benchmark_survival.py` in this folder
+asks the same kind of question of synthetic patients whose true risk is known, at several horizons and
+with the models built for survival. This script asks it of Synthea records, which carry real dates.
+
 With about 1,000 Synthea patients, the test set has only some 20 patients who develop the disease. The
 printed 95% ranges show how much the scores could change with other test patients. They are wide, so use
 the script to learn the workflow and more data to rank models.
 
 Usage:
-    python examples/train_lstm_baseline.py --data-dir /path/to/synthea
+    python examples/survival_analysis/synthea_landmark_forecast.py --data-dir /path/to/synthea
 """
 
 import argparse
@@ -71,7 +76,7 @@ NOT_CLINICAL = {'QALY', 'DALY', 'QOLS'}
 def parse_args():
     parser = argparse.ArgumentParser(description='Forecast a first diagnosis of ischemic heart disease')
     parser.add_argument('--data-dir', required=True, help='Folder with the Synthea CSV files')
-    parser.add_argument('--output-dir', default='output/lstm_baseline', help='Folder for the model and the scores')
+    parser.add_argument('--output-dir', default='output/synthea_landmark_forecast', help='Folder for the model and the scores')
     parser.add_argument('--max-patients', type=int, default=None, help='Use only the first N patients')
     parser.add_argument('--horizon-years', type=int, default=3, help='Length of the forecast window')
     parser.add_argument('--num-landmarks', type=int, default=6, help='Number of yearly dates to ask on')

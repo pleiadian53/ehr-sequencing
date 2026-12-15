@@ -1,4 +1,4 @@
-"""Run examples/train_lstm_baseline.py on a small made-up cohort, so that it keeps working."""
+"""Run examples/survival_analysis/synthea_landmark_forecast.py on a small made-up cohort, so that it keeps working."""
 
 import runpy
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-SCRIPT = Path(__file__).parents[1] / 'examples' / 'train_lstm_baseline.py'
+SCRIPT = Path(__file__).parents[1] / 'examples' / 'survival_analysis' / 'synthea_landmark_forecast.py'
 
 
 @pytest.fixture
