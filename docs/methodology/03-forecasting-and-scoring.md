@@ -61,7 +61,7 @@ The benchmark uses 20,000 synthetic patients in each of five runs, and asks $Q(2
 
 The hierarchical model reaches the level of the Cox model from raw codes alone. The table also says something about the benchmark: in these patients many events come early, and three visits hold only a little information about what follows, even for a model that is handed the right features. Most of the distance to the ceiling seems to come from things that three visits cannot reveal. So this setting cannot tell us yet which way of reading a record is best.
 
-That decides the next step. In the next benchmark events come later, so there is a longer history to read and more for a sequence model to find.
+That decides the next step. A benchmark can rank ways of reading a record only if its data holds signal that a record can carry, and the place to find that signal is real records. The next results come from MIMIC-IV, read through the MEDS format, after checks that the data shows known clinical patterns, such as how common each disease is at each age and how much established risk factors raise it. The synthetic patients keep one role that real ones cannot fill: their true risk is known, so they can still say how much of the gap to the ceiling any model could close.
 
 To run the benchmark yourself:
 

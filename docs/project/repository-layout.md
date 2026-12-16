@@ -10,6 +10,7 @@ Reusable code lives in the library under `src/`. The scripts in `examples/` put 
 | [`docs/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/docs) | The pages of this site |
 | [`experiments/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/experiments) | Summaries and plots of finished training runs |
 | [`ops/`](https://github.com/pleiadian53/ehr-sequencing/blob/main/ops/README.md) | Running jobs on a rented GPU, never imported by the library |
+| [`scripts/data/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/scripts/data) | Data conversion, such as writing a Synthea cohort in the MEDS format |
 | [`scripts/figures/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/scripts/figures) | The programs that draw the figures on this site |
 | [`tests/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/tests) | Unit tests |
 
@@ -17,7 +18,7 @@ Reusable code lives in the library under `src/`. The scripts in `examples/` put 
 
 ```
 src/ehrsequencing/
-  data/         adapters for data sources, the visit grouper, the sequence builder,
+  data/         adapters for data sources (Synthea, MEDS), the visit grouper, the sequence builder,
                 forecasting examples cut at a date, and one dataset
                 class for each kind of model
   models/       LSTM, flat and hierarchical BEHRT, the shared forecast head,

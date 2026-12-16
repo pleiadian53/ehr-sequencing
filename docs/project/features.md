@@ -6,7 +6,8 @@ The toolkit covers the whole way from raw tables to scored forecasts. This page 
 
 | Part | What it does | Code |
 |---|---|---|
-| **Adapters** | Read a data source and turn its rows into medical events. Synthea is supported, and a base class defines what a new source has to provide | [`data/adapters/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/src/ehrsequencing/data/adapters) |
+| **Adapters** | Read a data source and turn its rows into medical events. Synthea's CSV files are supported, and a base class defines what a new source has to provide | [`data/adapters/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/src/ehrsequencing/data/adapters) |
+| **MEDS reader and writer** | Reads datasets in MEDS, the Medical Event Data Standard used by published EHR models and benchmarks, for which converters from MIMIC-IV, eICU, OMOP and FHIR exist. Also writes a Synthea cohort as MEDS, so Synthea and real data go through the same code | [`meds.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/adapters/meds.py), [`synthea_to_meds.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/scripts/data/synthea_to_meds.py) |
 | **Visit grouper** | Groups events into visits by encounter, by day, by time window, or by encounter with the day as fallback, and orders the codes of a visit by kind | [`visit_grouper.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/visit_grouper.py) |
 | **Sequence builder** | Builds the vocabulary, encodes and pads the visits, and returns a PyTorch dataset | [`sequence_builder.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/sequence_builder.py) |
 | **Landmark examples** | Asks about each patient on a given date: the record is cut there, and the answer is whether a first diagnosis follows within a chosen time | [`landmarks.py`](https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/landmarks.py) |
@@ -45,8 +46,7 @@ Small runs fit on a laptop. For the large benchmark, the [`ops/`](https://github
 
 ## What comes next
 
-1. **A benchmark with later events**, so that a model has a longer history to read. The present one puts many events early, and [the results](../methodology/03-forecasting-and-scoring.md#where-the-models-stand) show how little three visits can reveal.
+1. **Real hospital records**, starting with MIMIC-IV, de-identified records of about 300,000 hospital patients, read through the MEDS reader. Before any model is compared, checks confirm that the data shows known clinical patterns, such as how common each disease is at each age and how much established risk factors raise it, and that a simple model finds signal. [The synthetic results](../methodology/03-forecasting-and-scoring.md#where-the-models-stand) show why: a benchmark can only rank models when its data holds signal a record can carry.
 2. **Reading values.** Today the models see that kidney function was measured, and not what it was. Laboratory values say a great deal about where a chronic disease is heading.
 3. **Disease stages.** Going from a single event to the chain of stages described under [disease progression](../applications/README.md#disease-progression).
-4. **Real hospital records**, starting with the openly documented MIMIC-IV database, which needs its own adapter.
-5. **Interventions.** Asking what a different treatment would change, with the care that [this question needs](../applications/README.md#intervention-modeling).
+4. **Interventions.** Asking what a different treatment would change, with the care that [this question needs](../applications/README.md#intervention-modeling).
