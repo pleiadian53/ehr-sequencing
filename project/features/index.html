@@ -3111,8 +3111,13 @@
 <tbody>
 <tr>
 <td><strong>Adapters</strong></td>
-<td>Read a data source and turn its rows into medical events. Synthea is supported, and a base class defines what a new source has to provide</td>
+<td>Read a data source and turn its rows into medical events. Synthea's CSV files are supported, and a base class defines what a new source has to provide</td>
 <td><a href="https://github.com/pleiadian53/ehr-sequencing/tree/main/src/ehrsequencing/data/adapters"><code>data/adapters/</code></a></td>
+</tr>
+<tr>
+<td><strong>MEDS reader and writer</strong></td>
+<td>Reads datasets in MEDS, the Medical Event Data Standard used by published EHR models and benchmarks, for which converters from MIMIC-IV, eICU, OMOP and FHIR exist. Also writes a Synthea cohort as MEDS, so Synthea and real data go through the same code</td>
+<td><a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/adapters/meds.py"><code>meds.py</code></a>, <a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/scripts/data/synthea_to_meds.py"><code>synthea_to_meds.py</code></a></td>
 </tr>
 <tr>
 <td><strong>Visit grouper</strong></td>
@@ -3220,10 +3225,9 @@
 <p>Small runs fit on a laptop. For the large benchmark, the <a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/ops/README.md"><code>ops/</code></a> package rents a cloud GPU, runs one command on it, brings the results back and shuts the machine down.</p>
 <h2 id="what-comes-next">What comes next<a class="headerlink" href="#what-comes-next" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>A benchmark with later events</strong>, so that a model has a longer history to read. The present one puts many events early, and <a href="../../methodology/03-forecasting-and-scoring/#where-the-models-stand">the results</a> show how little three visits can reveal.</li>
+<li><strong>Real hospital records</strong>, starting with MIMIC-IV, de-identified records of about 300,000 hospital patients, read through the MEDS reader. Before any model is compared, checks confirm that the data shows known clinical patterns, such as how common each disease is at each age and how much established risk factors raise it, and that a simple model finds signal. <a href="../../methodology/03-forecasting-and-scoring/#where-the-models-stand">The synthetic results</a> show why: a benchmark can only rank models when its data holds signal a record can carry.</li>
 <li><strong>Reading values.</strong> Today the models see that kidney function was measured, and not what it was. Laboratory values say a great deal about where a chronic disease is heading.</li>
 <li><strong>Disease stages.</strong> Going from a single event to the chain of stages described under <a href="../../applications/#disease-progression">disease progression</a>.</li>
-<li><strong>Real hospital records</strong>, starting with the openly documented MIMIC-IV database, which needs its own adapter.</li>
 <li><strong>Interventions.</strong> Asking what a different treatment would change, with the care that <a href="../../applications/#intervention-modeling">this question needs</a>.</li>
 </ol>
 
