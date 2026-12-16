@@ -17,6 +17,7 @@ dependencies:
   
   # Data Science
   - pandas>=2.0
+  - pyarrow>=14  # MEDS (Parquet) reader and writer
   - numpy>=1.24
   - scikit-learn>=1.3
   - scipy

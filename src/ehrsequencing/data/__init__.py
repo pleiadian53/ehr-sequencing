@@ -9,7 +9,7 @@ This module provides:
 - Synthetic data generators for testing and demos
 """
 
-from .adapters import BaseEHRAdapter, MedicalEvent, PatientInfo, SyntheaAdapter
+from .adapters import BaseEHRAdapter, MedicalEvent, PatientInfo, SyntheaAdapter, MEDSAdapter, write_meds
 from .visit_grouper import Visit, VisitGrouper
 from .sequence_builder import PatientSequence, PatientSequenceBuilder, PatientSequenceDataset
 from .landmarks import LandmarkExample, landmark_examples
@@ -20,6 +20,8 @@ __all__ = [
     'MedicalEvent',
     'PatientInfo',
     'SyntheaAdapter',
+    'MEDSAdapter',
+    'write_meds',
     # Visit grouping
     'Visit',
     'VisitGrouper',

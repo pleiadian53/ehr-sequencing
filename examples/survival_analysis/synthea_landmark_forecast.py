@@ -31,8 +31,12 @@ With about 1,000 Synthea patients, the test set has only some 20 patients who de
 printed 95% ranges show how much the scores could change with other test patients. They are wide, so use
 the script to learn the workflow and more data to rank models.
 
+The records can be read from Synthea's CSV files or from the same cohort converted to MEDS, the format
+published EHR models read (`scripts/data/synthea_to_meds.py`). Both give the same questions.
+
 Usage:
     python examples/survival_analysis/synthea_landmark_forecast.py --data-dir /path/to/synthea
+    python examples/survival_analysis/synthea_landmark_forecast.py --data-dir /path/to/meds --data-format meds
 """
 
 import argparse
@@ -51,7 +55,7 @@ from sklearn.pipeline import make_pipeline
 from torch.utils.data import DataLoader
 
 from ehrsequencing.data import (
-    PatientSequence, PatientSequenceBuilder, SyntheaAdapter, Visit, landmark_examples
+    MEDSAdapter, PatientSequence, PatientSequenceBuilder, SyntheaAdapter, Visit, landmark_examples
 )
 from ehrsequencing.models import create_lstm_baseline
 from ehrsequencing.training import Trainer
@@ -75,7 +79,9 @@ NOT_CLINICAL = {'QALY', 'DALY', 'QOLS'}
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Forecast a first diagnosis of ischemic heart disease')
-    parser.add_argument('--data-dir', required=True, help='Folder with the Synthea CSV files')
+    parser.add_argument('--data-dir', required=True, help='Folder with the Synthea CSV files, or a MEDS root')
+    parser.add_argument('--data-format', choices=['synthea', 'meds'], default='synthea',
+                        help='synthea: CSV files; meds: a Synthea cohort converted by scripts/data/synthea_to_meds.py')
     parser.add_argument('--output-dir', default='output/synthea_landmark_forecast', help='Folder for the model and the scores')
     parser.add_argument('--max-patients', type=int, default=None, help='Use only the first N patients')
     parser.add_argument('--horizon-years', type=int, default=3, help='Length of the forecast window')
@@ -99,7 +105,7 @@ def age_on(day: datetime, birth_date: datetime) -> float:
 
 def build_examples(args):
     """Load the records and turn them into questions. Returns the examples and the patients by id."""
-    adapter = SyntheaAdapter(args.data_dir)
+    adapter = MEDSAdapter(args.data_dir) if args.data_format == 'meds' else SyntheaAdapter(args.data_dir)
     patients = {p.patient_id: p for p in adapter.load_patients(limit=args.max_patients)}
     events = [e for e in adapter.load_events(patient_ids=list(patients)) if e.code not in NOT_CLINICAL]
     

@@ -2,17 +2,20 @@
 Data adapters for various EHR data sources.
 
 This module provides adapters for loading and normalizing EHR data from
-different sources (Synthea, MIMIC, etc.) into a standardized format.
+different sources (Synthea, MEDS datasets such as MIMIC-IV, etc.) into a standardized format.
 """
 
 from .base import BaseEHRAdapter, MedicalEvent, PatientInfo
 from .synthea import SyntheaAdapter
+from .meds import MEDSAdapter, write_meds
 
 __all__ = [
     'BaseEHRAdapter',
     'MedicalEvent',
     'PatientInfo',
-    'SyntheaAdapter'
+    'SyntheaAdapter',
+    'MEDSAdapter',
+    'write_meds',
 ]
 
 # from ehrsequencing.data.adapters.base import DataSourceAdapter
