@@ -51,6 +51,60 @@ def egfr_ckd_epi_2021(creatinine_mg_dl, age_years, female) -> np.ndarray:
     return egfr
 
 
+
+def creatinine_from_egfr(egfr, age_years, female) -> np.ndarray:
+    """Serum creatinine (mg/dL) that the CKD-EPI 2021 equation turns into the given eGFR: its exact inverse.
+
+    A simulator holds kidney function as a filtration rate and has to report it the way a laboratory does, as a
+    creatinine value that the laboratory then converts back to eGFR. Writing c = eGFR / (142 × 0.9938^age ×
+    1.012 if female), the equation reads c = (Scr/κ)^α when Scr ≤ κ and c = (Scr/κ)^(−1.200) when Scr > κ.
+    Both branches are monotone and meet at Scr = κ, where c = 1, so c ≥ 1 gives Scr = κ × c^(1/α) and c < 1
+    gives Scr = κ × c^(−1/1.200).
+    """
+    g = np.asarray(egfr, dtype=float)
+    age = np.asarray(age_years, dtype=float)
+    is_female = np.asarray(female, dtype=bool)
+    kappa = np.where(is_female, 0.7, 0.9)
+    alpha = np.where(is_female, -0.241, -0.302)
+    c = g / (142.0 * 0.9938 ** age * np.where(is_female, 1.012, 1.0))
+    with np.errstate(divide='ignore', invalid='ignore'):
+        low_creatinine = kappa * c ** (1.0 / alpha)
+        high_creatinine = kappa * c ** (-1.0 / 1.200)
+    return np.where(c >= 1.0, low_creatinine, high_creatinine)
+
+
+# Four-variable Kidney Failure Risk Equation (Tangri et al., JAMA 2011; recalibrated for regions in the CKD
+# Prognosis Consortium meta-analysis, Tangri et al., JAMA 2016). The JAMA 2016 table gives the hazard ratios
+# 0.80 per 10 years of age, 1.28 for men, 0.57 per 5 mL/min/1.73 m² of eGFR and 1.57 per natural-log unit of
+# urine ACR in mg/g, whose logarithms are the coefficients below to the rounding of the table. Variables are
+# centred at age 70.36, 56.42% men, eGFR 36.11 and ACR e^5.137 ≈ 170 mg/g. The North American baseline survival
+# is 0.9750 at 2 years and 0.9240 at 5; the non-North American version lowers the baseline risk by 32.9% and
+# 16.5%, which gives 0.9832 and 0.9365 (the values Major et al., PLoS Med 2019, report as published).
+KFRE_COEFFICIENTS = {'age_per_10y': -0.2201, 'male': 0.2467, 'egfr_per_5': -0.5567, 'log_acr': 0.4510}
+KFRE_MEANS = {'age_per_10y': 7.036, 'male': 0.5642, 'egfr_per_5': 7.222, 'log_acr': 5.137}
+KFRE_BASELINE_SURVIVAL = {
+    ('north_america', 2): 0.9750, ('north_america', 5): 0.9240,
+    ('non_north_america', 2): 0.9832, ('non_north_america', 5): 0.9365,
+}
+
+
+def kfre_risk(age_years, female, egfr, uacr_mg_g, years: int = 5, region: str = 'north_america') -> np.ndarray:
+    """Risk of kidney failure treated by dialysis or transplant within 2 or 5 years, by the four-variable KFRE.
+
+    risk = 1 − S0^exp(Σ βk (xk − x̄k)), over age/10, male sex, eGFR/5 and ln(ACR in mg/g). The equation was
+    developed and validated for adults with eGFR below 60 (CKD G3–G5); outside that range it is extrapolation.
+    """
+    if (region, years) not in KFRE_BASELINE_SURVIVAL:
+        raise ValueError(f"years must be 2 or 5 and region 'north_america' or 'non_north_america', got {years}, {region}")
+    x = {
+        'age_per_10y': np.asarray(age_years, dtype=float) / 10.0,
+        'male': 1.0 - np.asarray(female, dtype=float),
+        'egfr_per_5': np.asarray(egfr, dtype=float) / 5.0,
+        'log_acr': np.log(np.maximum(np.asarray(uacr_mg_g, dtype=float), 1e-3)),
+    }
+    linear = sum(KFRE_COEFFICIENTS[k] * (x[k] - KFRE_MEANS[k]) for k in KFRE_COEFFICIENTS)
+    return 1.0 - KFRE_BASELINE_SURVIVAL[(region, years)] ** np.exp(linear)
+
 def gfr_category(egfr) -> pd.Series:
     """KDIGO eGFR category: G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 < 15."""
     values = pd.Series(np.asarray(egfr, dtype=float))

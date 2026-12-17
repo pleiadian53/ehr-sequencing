@@ -39,3 +39,48 @@ What it finds, in brief:
 - **What people die of.** Even in the highest risk group, kidney disease is the recorded underlying cause of
   only about 9% of deaths, against a third from heart disease. Most people with CKD die of something else before
   their kidneys fail, so a model or simulator of kidney disease has to treat death as a competing outcome.
+
+## A kidney disease simulator, checked against those figures: `ckd_simulator_check.py`
+
+Public records of individual patients over time are hard to obtain, so the project also simulates them, from a
+model in which every patient has one underlying physiology and the record is only what a health system would
+observe of it (`ehrsequencing.synthetic.ckd`). Each simulated patient starts as a copy of an NHANES participant,
+so the cohort at entry has the US mix of age, kidney function, albuminuria, diabetes and blood pressure. From
+there, month by month, true kidney function falls at a rate set by the patient's own frailty, albuminuria,
+diabetes, blood sugar, blood pressure and age; hospital stays for acute kidney injury take part of it away for
+good; ACE inhibitors and SGLT2 inhibitors slow the fall, prescribed when the measured values call for them;
+dialysis starts near the end; and death competes with all of it.
+
+The record is written the way clinics write it: visits more often for sicker patients, creatinine measured with
+error and turned into eGFR by the laboratory's equation, urine albumin often not ordered, CKD diagnosis codes
+only after two abnormal results three months apart and even then often left out, prescriptions, hospital stays
+with daily creatinine, monthly dialysis sessions, patients who leave the health system, and deaths that do not
+all reach the record. The truth behind it is kept: every patient's true function each month, every change of
+stage, the true dates of dialysis and death, and the outcome under another treatment policy (two runs that
+differ only in a policy share every other random event).
+
+The script checks what the simulation adds over time, which the NHANES baseline does not fix. With 20,000
+patients per check:
+
+| Check | Simulated | Reference |
+|---|---|---|
+| Share with eGFR below 60, survivors now aged 60–69 (entered at 40–59) | 9.6% | 8.4% (NHANES, same ages) |
+| Measured eGFR slope per year, CKD without / with diabetes | −1.3 / −2.5 | −1.4 / −2.7 (CRIC) |
+| Kidney Failure Risk Equation, C statistic at 2 / 5 years | 0.93 / 0.86 | 0.90 / 0.88 (published) |
+| Kidney Failure Risk Equation, predicted / observed 5-year risk | 3.5% / 3.3% | equal when calibrated |
+| Death hazard ratio, G3b with moderate albuminuria (A2) | 3.6 | 3.4 (NHANES) |
+| Kidney disease as cause of death, very high risk group | 8.6% | 8.9% (NHANES) |
+| Emulated SGLT2 inhibitor trial, hazard ratio for the kidney composite | 0.61 | 0.61 (DAPA-CKD) |
+
+Two figures stay apart. Measured slopes vary less from patient to patient than in CRIC (standard deviation 2.1
+and 2.9 against 3.3 and 4.7). And people who reach their seventies in the simulation are healthier than NHANES
+participants of that age, who belong to older generations.
+
+```bash
+python examples/data_validity/ckd_simulator_check.py --n 20000
+python scripts/data/simulate_ckd_cohort.py --n-patients 100000 --output-dir output/ckd_sim/at_risk_100k
+```
+
+The second command writes a cohort for modelling: the record as a MEDS dataset, read with
+`ehrsequencing.data.MEDSAdapter` like a real hospital's, and the truth tables beside it. A cohort of 100,000
+patients needs several GB of memory and is generated on the pod.
