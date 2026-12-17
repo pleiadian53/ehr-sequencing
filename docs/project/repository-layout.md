@@ -55,6 +55,10 @@ examples/
                         each stage raises the risk of death;
                         ckd_simulator_check.py compares the kidney disease
                         simulator with those figures and published studies
+  ckd_progression/      kidney disease prognosis: kidney failure and death as
+                        competing outcomes, then the moves between stages,
+                        compared with the Kidney Failure Risk Equation on
+                        data that has passed the data_validity checks
 ```
 
 ## Where to start reading
