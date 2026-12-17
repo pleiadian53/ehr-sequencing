@@ -10,7 +10,7 @@ Reusable code lives in the library under `src/`. The scripts in `examples/` put 
 | [`docs/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/docs) | The pages of this site |
 | [`experiments/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/experiments) | Summaries and plots of finished training runs |
 | [`ops/`](https://github.com/pleiadian53/ehr-sequencing/blob/main/ops/README.md) | Running jobs on a rented GPU, never imported by the library |
-| [`scripts/data/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/scripts/data) | Data conversion, such as writing a Synthea cohort in the MEDS format |
+| [`scripts/data/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/scripts/data) | Data conversion and generation, such as writing a Synthea cohort in the MEDS format or simulating a kidney disease cohort |
 | [`scripts/figures/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/scripts/figures) | The programs that draw the figures on this site |
 | [`tests/`](https://github.com/pleiadian53/ehr-sequencing/tree/main/tests) | Unit tests |
 
@@ -23,11 +23,14 @@ src/ehrsequencing/
                 class for each kind of model; references/ reads public
                 reference data (NHANES) with survey weights
   clinical/     clinical equations and categories shared by every dataset:
-                eGFR (CKD-EPI 2021) and the KDIGO kidney stages
+                eGFR (CKD-EPI 2021) and its inverse, the KDIGO kidney
+                stages, the Kidney Failure Risk Equation
   models/       LSTM, flat and hierarchical BEHRT, the shared forecast head,
                 masked-code pretraining, LoRA, loss functions
   embeddings/   loading code embeddings published by others
-  synthetic/    generators of synthetic patients; survival_v2 is the current one
+  synthetic/    generators of synthetic patients; survival_v2 is the current
+                one for coded sequences, ckd/ simulates kidney disease from
+                one underlying physiology per patient and keeps the truth
   evaluation/   scores for forecasts, the Cox reference and the ceiling
   benchmarks/   comparing training runs, including models from PyHealth
   training/     a general training loop
@@ -49,7 +52,9 @@ examples/
   data_validity/        reference figures that any dataset must agree with;
                         nhanes_kidney_reference.py computes how common each
                         kidney disease stage is in US adults and how much
-                        each stage raises the risk of death
+                        each stage raises the risk of death;
+                        ckd_simulator_check.py compares the kidney disease
+                        simulator with those figures and published studies
 ```
 
 ## Where to start reading
