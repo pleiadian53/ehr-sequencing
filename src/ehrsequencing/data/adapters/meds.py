@@ -58,6 +58,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -403,6 +404,37 @@ def write_meds(
     Returns:
         The MEDS root.
     """
+    patient_frame = pd.DataFrame([(p.patient_id, p.birth_date, p.gender, p.race, p.death_date) for p in patients],
+                                 columns=PATIENT_FRAME_COLUMNS)
+    event_frame = pd.DataFrame(
+        [(e.patient_id, e.timestamp, e.code, e.code_type, e.code_system, e.value, e.unit, e.encounter_id,
+          (e.metadata or {}).get('description')) for e in events],
+        columns=EVENT_FRAME_COLUMNS)
+    return write_meds_frame(patient_frame, event_frame, output_dir, dataset_name, splits=splits,
+                            subjects_per_shard=subjects_per_shard, overwrite=overwrite)
+
+
+PATIENT_FRAME_COLUMNS = ['patient_id', 'birth_date', 'gender', 'race', 'death_date']
+EVENT_FRAME_COLUMNS = ['patient_id', 'timestamp', 'code', 'code_type', 'code_system', 'value', 'unit',
+                       'encounter_id', 'description']
+
+
+def write_meds_frame(
+    patients: pd.DataFrame,
+    events: pd.DataFrame,
+    output_dir: str,
+    dataset_name: str,
+    splits: Optional[Dict[str, str]] = None,
+    subjects_per_shard: int = 10_000,
+    overwrite: bool = False,
+) -> Path:
+    """Write a MEDS dataset from two tables, for datasets too large to hold as Python objects.
+
+    ``patients`` has the columns :data:`PATIENT_FRAME_COLUMNS` and ``events`` the columns
+    :data:`EVENT_FRAME_COLUMNS` (``description`` may be missing): the fields of :class:`PatientInfo` and
+    :class:`MedicalEvent`, one row each. The output is exactly what :func:`write_meds` writes for the same
+    patients and events; the other arguments are as there.
+    """
     root = Path(output_dir)
     if root.exists() and any(root.iterdir()):
         if not overwrite:
@@ -412,47 +444,59 @@ def write_meds(
     (root / 'data').mkdir(parents=True, exist_ok=True)
     (root / 'metadata').mkdir(parents=True, exist_ok=True)
 
-    patients = list(patients)
-    events = list(events)
-    source_ids = sorted({p.patient_id for p in patients} | {e.patient_id for e in events})
-    subject_of = {source_id: i for i, source_id in enumerate(source_ids)}
+    events = events.copy()
+    if 'description' not in events:
+        events['description'] = None
+    for column in ('code_type', 'code_system'):
+        bad = events[column].astype(str).str.contains(SEPARATOR, regex=False)
+        if bad.any():
+            raise ValueError(f"Code type and system must not contain {SEPARATOR!r}: "
+                             f"{events.loc[bad, column].iloc[0]!r}")
+    source_ids = sorted(set(patients['patient_id']) | set(events['patient_id']))
+    subject_of = pd.Series(range(len(source_ids)), index=source_ids)
 
-    rows: Dict[str, list] = {name: [] for name in
-                             ('subject_id', 'time', 'code', 'numeric_value', 'encounter_id', 'unit')}
-    descriptions: Dict[str, Optional[str]] = {}
+    def nullable(values):
+        return pd.Series(values, dtype=object).where(pd.notna(values), None)
 
-    def add(subject_id, time, code, value=None, encounter=None, unit=None, description=None):
-        rows['subject_id'].append(subject_id)
-        rows['time'].append(time)
-        rows['code'].append(code)
-        rows['numeric_value'].append(value)
-        rows['encounter_id'].append(encounter)
-        rows['unit'].append(unit)
-        if descriptions.get(code) is None:
-            descriptions[code] = description
+    static = []
+    pid = subject_of[patients['patient_id']].to_numpy()
+    for column, prefix in (('gender', GENDER_PREFIX), ('race', RACE_PREFIX)):
+        present = patients[column].notna() & (patients[column].astype(str) != '')
+        static.append(pd.DataFrame({'subject_id': pid[present.to_numpy()], 'time': pd.NaT,
+                                    'code': prefix + patients.loc[present, column].astype(str)}))
+    for column, code in (('birth_date', BIRTH_CODE), ('death_date', DEATH_CODE)):
+        present = patients[column].notna()
+        static.append(pd.DataFrame({'subject_id': pid[present.to_numpy()],
+                                    'time': pd.to_datetime(patients.loc[present, column]).to_numpy(), 'code': code}))
+    # Order of the per-patient rows before the time sort: gender, race, birth, death per patient, as write_meds does.
+    rank = {GENDER_PREFIX: 0, RACE_PREFIX: 1, BIRTH_CODE: 2, DEATH_CODE: 3}
+    static = pd.concat(static, ignore_index=True)
+    static['rank'] = static['code'].map(lambda c: rank.get(c, rank.get(c[:len(GENDER_PREFIX)], 1)))
+    static = static.sort_values(['subject_id', 'rank'], kind='stable').drop(columns='rank')
+    static['numeric_value'] = np.nan
+    static['encounter_id'] = pd.Series([None] * len(static), dtype=object, index=static.index)
+    static['unit'] = pd.Series([None] * len(static), dtype=object, index=static.index)
 
-    for p in patients:
-        s = subject_of[p.patient_id]
-        if p.gender:
-            add(s, None, GENDER_PREFIX + p.gender)
-        if p.race:
-            add(s, None, RACE_PREFIX + p.race)
-        if p.birth_date is not None:
-            add(s, p.birth_date, BIRTH_CODE)
-        if p.death_date is not None:
-            add(s, p.death_date, DEATH_CODE)
-
-    for e in events:
-        if SEPARATOR in e.code_type or SEPARATOR in e.code_system:
-            raise ValueError(f"Code type and system must not contain {SEPARATOR!r}: {e.code_type!r}, {e.code_system!r}")
-        description = (e.metadata or {}).get('description')
-        add(subject_of[e.patient_id], e.timestamp, f"{e.code_type.upper()}{SEPARATOR}{e.code_system}{SEPARATOR}{e.code}",
-            e.value, e.encounter_id, e.unit, description)
-
-    frame = pd.DataFrame(rows)
+    codes = (events['code_type'].astype(str).str.upper() + SEPARATOR + events['code_system'].astype(str)
+             + SEPARATOR + events['code'].astype(str))
+    values = pd.to_numeric(events['value'], errors='coerce')
+    dynamic = pd.DataFrame({
+        'subject_id': subject_of[events['patient_id']].to_numpy(),
+        'time': pd.to_datetime(events['timestamp']).to_numpy(),
+        'code': codes.to_numpy(),
+        'numeric_value': values.to_numpy(),
+        'encounter_id': nullable(events['encounter_id'].map(_encounter_str)).to_numpy(),
+        'unit': nullable(events['unit']).to_numpy(),
+    })
+    frame = pd.concat([static, dynamic], ignore_index=True)
     frame['time'] = pd.to_datetime(frame['time']).astype('datetime64[us]')
+    frame['numeric_value'] = frame['numeric_value'].astype(float)
     # Static rows (no time) first, then by time; a stable sort keeps the input order of simultaneous events.
     frame = frame.sort_values(['subject_id', 'time'], na_position='first', kind='stable')
+
+    descriptions = (pd.DataFrame({'code': codes, 'description': events['description']})
+                    .dropna(subset=['description']).drop_duplicates('code').set_index('code')['description'])
+    all_codes = sorted(set(frame['code']))
 
     schema = pa.schema(list(DATA_SCHEMA) + [('encounter_id', pa.string()), ('unit', pa.string())])
     frame['text_value'] = None
@@ -463,15 +507,14 @@ def write_meds(
         table = pa.Table.from_pandas(frame[in_shard], schema=schema, preserve_index=False)
         pq.write_table(table, root / 'data' / f'{shard}.parquet')
 
-    codes = sorted(descriptions)
-    pq.write_table(pa.table({'code': codes, 'description': [descriptions[c] for c in codes],
-                             'parent_codes': [None] * len(codes)}, schema=CODE_METADATA_SCHEMA),
+    pq.write_table(pa.table({'code': all_codes, 'description': [descriptions.get(c) for c in all_codes],
+                             'parent_codes': [None] * len(all_codes)}, schema=CODE_METADATA_SCHEMA),
                    root / 'metadata' / 'codes.parquet')
     pq.write_table(pa.table({'subject_id': list(range(len(source_ids))), 'source_id': source_ids},
                             schema=pa.schema([('subject_id', pa.int64()), ('source_id', pa.string())])),
                    root / 'metadata' / SUBJECT_ID_MAP)
     if splits:
-        ids = [subject_of[p] for p in splits]
+        ids = [int(subject_of[p]) for p in splits]
         pq.write_table(pa.table({'subject_id': ids, 'split': list(splits.values())}, schema=SUBJECT_SPLIT_SCHEMA),
                        root / 'metadata' / 'subject_splits.parquet')
 

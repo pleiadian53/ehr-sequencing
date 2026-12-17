@@ -7,7 +7,7 @@ different sources (Synthea, MEDS datasets such as MIMIC-IV, etc.) into a standar
 
 from .base import BaseEHRAdapter, MedicalEvent, PatientInfo
 from .synthea import SyntheaAdapter
-from .meds import MEDSAdapter, write_meds
+from .meds import MEDSAdapter, write_meds, write_meds_frame
 
 __all__ = [
     'BaseEHRAdapter',
@@ -16,6 +16,7 @@ __all__ = [
     'SyntheaAdapter',
     'MEDSAdapter',
     'write_meds',
+    'write_meds_frame',
 ]
 
 # from ehrsequencing.data.adapters.base import DataSourceAdapter
