@@ -30,23 +30,23 @@ Public records of individual patients over time are hard to obtain, so the proje
 
 The record is written the way clinics write it: visits more often for sicker patients, creatinine measured with error and turned into eGFR by the laboratory's equation, urine albumin often not ordered, CKD diagnosis codes only after two abnormal results three months apart and even then often left out, prescriptions, hospital stays with daily creatinine, monthly dialysis sessions, patients who leave the health system, and deaths that do not all reach the record. The truth behind it is kept: every patient's true function each month, every change of stage, the true dates of dialysis and death, and the outcome under another treatment policy (two runs that differ only in a policy share every other random event).
 
-The script checks what the simulation adds over time, which the NHANES baseline does not fix. With 20,000 patients per check:
+The script checks what the simulation adds over time, which the NHANES baseline does not fix. With 100,000 simulated patients per check:
 
 | Check | Simulated | Reference |
 |---|---|---|
-| Share with eGFR below 60, survivors now aged 60–69 (entered at 40–59) | 9.6% | 8.4% (NHANES, same ages) |
+| Share with eGFR below 60, survivors now aged 60–69 (entered at 40–59) | 9.3% | 8.4% (NHANES, same ages) |
 | Measured eGFR slope per year, CKD without / with diabetes | −1.3 / −2.5 | −1.4 / −2.7 (CRIC) |
-| Kidney Failure Risk Equation, C statistic at 2 / 5 years | 0.93 / 0.86 | 0.90 / 0.88 (published) |
-| Kidney Failure Risk Equation, predicted / observed 5-year risk | 3.5% / 3.3% | equal when calibrated |
+| Kidney Failure Risk Equation, C statistic at 2 / 5 years | 0.93 / 0.87 | 0.90 / 0.88 (published) |
+| Kidney Failure Risk Equation, predicted / observed 5-year risk | 3.5% / 3.2% | equal when calibrated |
 | Death hazard ratio, G3b with moderate albuminuria (A2) | 3.6 | 3.4 (NHANES) |
-| Kidney disease as cause of death, very high risk group | 8.6% | 8.9% (NHANES) |
-| Emulated SGLT2 inhibitor trial, hazard ratio for the kidney composite | 0.61 | 0.61 (DAPA-CKD) |
+| Kidney disease as cause of death, very high risk group | 9.6% | 8.9% (NHANES) |
+| Emulated SGLT2 inhibitor trial, hazard ratio for the kidney composite | 0.61 (8,418 patients per arm) | 0.61 (DAPA-CKD, 4,304 patients) |
 
 Two figures stay apart. Measured slopes vary less from patient to patient than in CRIC (standard deviation 2.1 and 2.9 against 3.3 and 4.7). And people who reach their seventies in the simulation are healthier than NHANES participants of that age, who belong to older generations.
 
 ```bash
-python examples/data_validity/ckd_simulator_check.py --n 20000
+python examples/data_validity/ckd_simulator_check.py --n 100000
 python scripts/data/simulate_ckd_cohort.py --n-patients 100000 --output-dir output/ckd_sim/at_risk_100k
 ```
 
-The second command writes a cohort for modelling: the record as a MEDS dataset, read with `ehrsequencing.data.MEDSAdapter` like a real hospital's, and the truth tables beside it. A cohort of 100,000 patients needs several GB of memory and is generated on the pod.
+The second command writes a cohort for modelling: the record as a MEDS dataset, read with `ehrsequencing.data.MEDSAdapter` like a real hospital's, and the truth tables beside it. At 100,000 patients both commands need several GB of memory and run on a GPU pod through `ops/run_pipeline.py`; together with the NHANES step they take about 15 minutes there. On a laptop, `--n 20000` gives the same figures within a point or two.
