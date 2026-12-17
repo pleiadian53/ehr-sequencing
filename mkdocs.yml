@@ -156,6 +156,7 @@ nav:
       - 'Notebook: Discrete-Time Survival LSTM': notebooks/02_survival_analysis/01_discrete_time_survival_lstm.ipynb
   - 'Methods':
       - 'Overview': methods/README.md
+      - 'Longitudinal Measurements and Interventions': methods/longitudinal_measurements/README.md
       - 'Discrete-Time Survival Analysis':
           - 'Overview': methods/discrete_time_survival_analysis/README.md
           - 'BEHRT Model Overview': methods/discrete_time_survival_analysis/00_behrt_model_overview.md

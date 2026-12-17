@@ -2,6 +2,14 @@
 
 This directory contains detailed documentation on the methodological approaches used in the EHR sequencing framework.
 
+## Longitudinal Measurements and Interventions
+
+#### [Modeling how a measurement moves, and how treatment moves it](longitudinal_measurements/README.md)
+
+A guided tour of methods for chronic disease trajectories such as eGFR in kidney disease and glucose in diabetes: mixed-effects slopes, landmark tabular models, joint longitudinal-survival models, continuous-time deep models, generative foundation models, counterfactual sequence models and mechanistic-neural hybrids. Worked examples come from the kidney disease simulator, and the last section proposes directions for this project.
+
+---
+
 ## Disease Progression Modeling
 
 ### Causal Survival Analysis (2-Part Tutorial)
