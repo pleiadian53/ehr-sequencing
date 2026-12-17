@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3118,6 +3118,16 @@
 <td><strong>MEDS reader and writer</strong></td>
 <td>Reads datasets in MEDS, the Medical Event Data Standard used by published EHR models and benchmarks, for which converters from MIMIC-IV, eICU, OMOP and FHIR exist. Also writes a Synthea cohort as MEDS, so Synthea and real data go through the same code</td>
 <td><a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/data/adapters/meds.py"><code>meds.py</code></a>, <a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/scripts/data/synthea_to_meds.py"><code>synthea_to_meds.py</code></a></td>
+</tr>
+<tr>
+<td><strong>Kidney disease reference figures</strong></td>
+<td>Computes, from NHANES 1999–2018 (the US national health examination survey, about 48,000 adults with kidney tests and up to 20 years of follow-up for death), how common each KDIGO stage of chronic kidney disease is and how much each stage raises the risk of death, with survey weights and design-based intervals. Reproduces the published prevalence (13.7% of adults in 2015–2018, against the CDC's 14%). These are the figures a dataset, real or simulated, must agree with before a model trained on it is believed</td>
+<td><a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/data_validity/nhanes_kidney_reference.py"><code>nhanes_kidney_reference.py</code></a>, <a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/clinical/kidney.py"><code>kidney.py</code></a></td>
+</tr>
+<tr>
+<td><strong>Kidney disease simulator</strong></td>
+<td>Simulates patients from one underlying physiology each: true kidney function, albuminuria and blood pressure move month by month, acute kidney injury leaves lasting damage, kidney-protective drugs slow the decline, dialysis and death compete. Patients start as copies of NHANES participants, and the record is written as clinics write it (irregular visits, measurement error, tests not ordered, diagnoses left uncoded, patients lost to follow-up), as a MEDS dataset. The truth is kept for scoring: every change of stage, true dates of dialysis and death, and outcomes under another treatment policy. Checked against NHANES, the CRIC cohort's eGFR slopes, the Kidney Failure Risk Equation and the DAPA-CKD trial</td>
+<td><a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/src/ehrsequencing/synthetic/ckd/simulator.py"><code>synthetic/ckd/</code></a>, <a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/examples/data_validity/ckd_simulator_check.py"><code>ckd_simulator_check.py</code></a>, <a href="https://github.com/pleiadian53/ehr-sequencing/blob/main/scripts/data/simulate_ckd_cohort.py"><code>simulate_ckd_cohort.py</code></a></td>
 </tr>
 <tr>
 <td><strong>Visit grouper</strong></td>
