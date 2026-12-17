@@ -9,8 +9,8 @@ code runs on Synthea now and on MIMIC-IV later. The result is read back with
 Usage:
     python scripts/data/synthea_to_meds.py --synthea-dir /path/to/synthea/csv --output-dir /path/to/meds
 
-Loading Synthea's CSV files is the slow step (about 8 minutes for 1.25 million rows); run large cohorts on the
-pod.
+Loading Synthea's CSV files is the slow step (about 11 seconds for the 1.25 million rows of 1,151 patients,
+so roughly 15 to 20 minutes and several GB of memory for 100,000); run large cohorts on the pod.
 """
 
 import argparse

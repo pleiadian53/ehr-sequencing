@@ -20,7 +20,10 @@ Reusable code lives in the library under `src/`. The scripts in `examples/` put 
 src/ehrsequencing/
   data/         adapters for data sources (Synthea, MEDS), the visit grouper, the sequence builder,
                 forecasting examples cut at a date, and one dataset
-                class for each kind of model
+                class for each kind of model; references/ reads public
+                reference data (NHANES) with survey weights
+  clinical/     clinical equations and categories shared by every dataset:
+                eGFR (CKD-EPI 2021) and the KDIGO kidney stages
   models/       LSTM, flat and hierarchical BEHRT, the shared forecast head,
                 masked-code pretraining, LoRA, loss functions
   embeddings/   loading code embeddings published by others
@@ -43,6 +46,10 @@ examples/
   pretrain_finetune/    masked-code pretraining, fine-tuning with LoRA, and
                         experiments on moving a model to a different population
   benchmarking/         comparison with PyHealth models
+  data_validity/        reference figures that any dataset must agree with;
+                        nhanes_kidney_reference.py computes how common each
+                        kidney disease stage is in US adults and how much
+                        each stage raises the risk of death
 ```
 
 ## Where to start reading
