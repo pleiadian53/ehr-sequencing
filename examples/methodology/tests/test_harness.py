@@ -258,3 +258,18 @@ def test_trainer_learns_and_checkpoints(tmp_path):
     model.load_state_dict(torch.load(tmp_path / 'run' / 'best.pt'))
     out = trainer.predict(model, data[400:], stack)
     assert out['y_hat'].shape == (112,)
+
+
+def test_task_configs_parse():
+    from pathlib import Path
+    folder = Path(__file__).resolve().parents[1] / 'configs' / 'tasks'
+    paths = sorted(folder.glob('*.yaml'))
+    assert paths
+    for path in paths:
+        cfg = load_config(path)
+        assert cfg.name == path.stem
+        assert cfg.task.kind in ('label', 'event', 'value_forecast')
+        if cfg.task.kind == 'event':
+            assert cfg.task.event_columns
+        if cfg.task.kind == 'value_forecast':
+            assert cfg.task.target_code
