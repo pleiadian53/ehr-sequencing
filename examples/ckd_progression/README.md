@@ -54,3 +54,25 @@ python scripts/data/simulate_ckd_cohort.py --n-patients 100000 --output-dir outp
 ```
 
 A 100,000-patient cohort needs about 7 GB of memory; on a laptop with 16 GB, generate it on a pod through `ops/run_pipeline.py` (see [`ops/README.md`](../../ops/README.md)).
+
+## First result: how often the record's stage is wrong
+
+`stage_rules_vs_truth.py` asks the hidden-stage question in its simplest form. On the 100,000-patient cohort, on 1 January of each year from 2011 to 2024 (723,010 patient-years), it compares the stage three common rules read from the record with the patient's true stage. The true stage counts a change once it has lasted three months, as the CKD definition requires.
+
+| Rule | Gives a stage | Right stage | Stage too mild | Stage too severe | Of patients truly below 60, shown below 60 | Of patients shown below 60, truly below 60 |
+|---|---|---|---|---|---|---|
+| Latest eGFR test | 100% | 73% | 16% | 11% | 76% | 84% |
+| Two tests 90 days apart, the milder one | 86% | 71% | 24% | 6% | 69% | 90% |
+| eMERGE phenotype algorithm | 89% | 74% | 17% | 10% | 77% | 83% |
+
+About one patient-year in four gets the wrong stage, almost always off by one category, whichever rule is used. A fresh test is no better: when the latest test is less than three months old, the latest-test rule is right 72.5% of the time. The errors come mostly from the noise of a single creatinine measurement near a stage boundary. An old test adds a lean toward stages that are too mild, because kidney function has kept falling since: with a test more than two years old, 23% of stages are too mild and 5% too severe.
+
+Declines are noticed late and announced early. When a patient's true eGFR falls below 60 and stays there, the latest-test rule shows it at the first test in only some cases. The median wait from the true crossing to the first test showing it is 6.7 months, although the next test comes after a median of 4.1 months. Yet 55% of those patients had already shown a value below 60 at some earlier test, before the true crossing. Among patients who never truly fall below 60, 18% show a value below 60 at some test. Requiring two tests 90 days apart cuts those false alarms to 7%, and delays detection to a median of 12.9 months.
+
+These are the reference rules a better stage estimate has to beat. Smoothing the eGFR trajectory, a hidden Markov model of the stages, and a sequence model come next. The simulator's measurement error (a log standard deviation of 0.08 for creatinine) is in the range reported for real laboratory and biological variation, but the figures are about the simulated record. On real data the true stage is unknown, so they cannot be measured there directly.
+
+```bash
+python examples/ckd_progression/stage_rules_vs_truth.py --cohort output/ckd_sim/at_risk_100k
+```
+
+It runs in about 25 seconds with 3 GB of memory and writes tables and a summary to `output/ckd_progression/stage_rules_at_risk_100k/`.
