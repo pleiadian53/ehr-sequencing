@@ -19,7 +19,7 @@ The [methods tour](../longitudinal_measurements/docs/methods/01_longitudinal_mod
 
 ## The harness
 
-Every method reads its data through [`harness/`](harness/), so the input each method receives is explicit and every comparison is fair by construction.
+Every method reads its data through [`harness/`](harness/), so the input each method receives is explicit and every comparison is fair by construction. [The data, the question, and the three shapes](docs/00_the_data_and_three_shapes.md) shows what that input looks like on real records; the questions themselves are configuration files in [`configs/tasks/`](configs/tasks/), and `describe_data.py` prints any task's counts and one example in all three shapes.
 
 | Module | What it does |
 |---|---|
@@ -36,6 +36,9 @@ Every method reads its data through [`harness/`](harness/), so the input each me
 python examples/methodology/prepare_data.py physionet_challenge_2012
 python examples/methodology/prepare_data.py physionet_challenge_2019
 python examples/methodology/prepare_data.py ckd_sim --source output/ckd_sim/at_risk_20k --name ckd_sim_at_risk_20k
+
+# what a task's examples look like, in the three shapes
+python examples/methodology/describe_data.py --config examples/methodology/configs/tasks/p2019_hr_next_6h.yaml
 
 # tests of the harness
 python -m pytest examples/methodology/tests -q -o addopts=""
