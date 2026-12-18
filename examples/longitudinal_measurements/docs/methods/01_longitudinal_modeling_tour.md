@@ -37,6 +37,8 @@ A clinician looking at his chart in year 2 wants three things, and each one is h
 2. **Uncertainty.** How sure is that forecast? A single line is not enough; he needs a range that is right as often as it claims.
 3. **Counterfactual.** What would his trajectory look like if we started the drug today instead of in three years?
 
+What a model is actually given to answer these, his record up to year 2 and the three shapes that methods put it in, is laid out entry by entry in the companion page [What a forecasting model reads](01a_what_a_forecasting_model_reads.md).
+
 The rest of this page is about the methods that answer these three questions, in the order the field developed them. Each is a response to something the previous one could not do.
 
 ---
